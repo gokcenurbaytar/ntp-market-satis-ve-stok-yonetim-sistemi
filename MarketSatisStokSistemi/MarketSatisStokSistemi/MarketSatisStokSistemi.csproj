@@ -46,12 +46,19 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\SatisIslem.cs" />
     <Compile Include="Data\VeriTabani.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrmSatis.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrmSatis.Designer.cs">
+      <DependentUpon>FrmSatis.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\FrmUrunForm.cs">
       <SubType>Form</SubType>
@@ -65,6 +72,12 @@
     <Compile Include="Forms\FrmUrunYonetim.Designer.cs">
       <DependentUpon>FrmUrunYonetim.cs</DependentUpon>
     </Compile>
+    <Compile Include="Models\Elektronik.cs" />
+    <Compile Include="Models\Fiyat.cs" />
+    <Compile Include="Models\Gida.cs" />
+    <Compile Include="Models\Sepet.cs" />
+    <Compile Include="Models\SepetKalemi.cs" />
+    <Compile Include="Models\Temizlik.cs" />
     <Compile Include="Models\Urun.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

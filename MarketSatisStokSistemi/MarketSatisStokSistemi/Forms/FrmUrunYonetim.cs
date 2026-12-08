@@ -139,5 +139,13 @@ namespace MarketSatisStokSistemi.Forms
                 MessageBox.Show("Silme sırasında hata oluştu:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+        private void BtnSatisEkrani_Click(object sender, EventArgs e)
+        {
+            using (FrmSatis frm = new FrmSatis())
+            {
+                frm.ShowDialog();
+            }
+            UrunleriListele(txtBarkodAra.Text.Trim());
+        }
     }
 }

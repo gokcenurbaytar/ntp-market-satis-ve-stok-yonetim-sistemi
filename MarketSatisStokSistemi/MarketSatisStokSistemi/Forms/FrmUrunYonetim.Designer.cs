@@ -26,8 +26,10 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
+        
         private void InitializeComponent()
         {
+            this.btnSatisEkrani = new System.Windows.Forms.Button();
             this.pnlUst = new System.Windows.Forms.Panel();
             this.btnTumu = new System.Windows.Forms.Button();
             this.btnAra = new System.Windows.Forms.Button();
@@ -51,6 +53,22 @@
             this.pnlUst.Controls.Add(this.txtBarkodAra);
             this.pnlUst.Controls.Add(this.btnAra);
             this.pnlUst.Controls.Add(this.btnTumu);
+            // 
+            // btnSatisEkrani
+            // 
+            this.btnSatisEkrani.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnSatisEkrani.BackColor = System.Drawing.Color.FromArgb(217, 119, 6);
+            this.btnSatisEkrani.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSatisEkrani.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnSatisEkrani.ForeColor = System.Drawing.Color.White;
+            this.btnSatisEkrani.Location = new System.Drawing.Point(842, 13);
+            this.btnSatisEkrani.Name = "btnSatisEkrani";
+            this.btnSatisEkrani.Size = new System.Drawing.Size(185, 34);
+            this.btnSatisEkrani.TabIndex = 4;
+            this.btnSatisEkrani.Text = "Satış / Kasa Ekranı";
+            this.btnSatisEkrani.UseVisualStyleBackColor = false;
+            this.btnSatisEkrani.Click += new System.EventHandler(this.BtnSatisEkrani_Click);
+            this.pnlUst.Controls.Add(this.btnSatisEkrani);
             this.pnlUst.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlUst.Location = new System.Drawing.Point(0, 0);
             this.pnlUst.Name = "pnlUst";
@@ -219,5 +237,7 @@
         private System.Windows.Forms.Button btnSil;
         private System.Windows.Forms.Label lblDurum;
         private System.Windows.Forms.DataGridView dgvUrunler;
+        private System.Windows.Forms.Button btnSatisEkrani;
+
     }
 }
