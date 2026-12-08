@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.Windows.Forms;
 using MarketSatisStokSistemi.Data;
 using MarketSatisStokSistemi.Models;
@@ -13,18 +12,6 @@ namespace MarketSatisStokSistemi.Forms
         private readonly VeriTabani _db = new VeriTabani();
         private readonly int? _duzenlenecekUrunId;
 
-        private TextBox txtBarkod;
-        private TextBox txtUrunAdi;
-        private ComboBox cmbKategori;
-        private TextBox txtFiyat;
-        private NumericUpDown nudStok;
-        private NumericUpDown nudKritikStok;
-        private TextBox txtKdv;
-        private DateTimePicker dtpSkt;
-        private NumericUpDown nudGaranti;
-        private Label lblSkt;
-        private Label lblGaranti;
-
         // Yeni ürün ekleme modu için kurucu
         public FrmUrunForm() : this(null)
         {
@@ -35,105 +22,24 @@ namespace MarketSatisStokSistemi.Forms
         {
             InitializeComponent();
             _duzenlenecekUrunId = urunId;
-            ArayuzOlustur();
+            Text = _duzenlenecekUrunId.HasValue ? "Ürün Güncelle" : "Yeni Ürün Ekle";
+        }
+
+        private void FrmUrunForm_Load(object sender, EventArgs e)
+        {
+            dtpSkt.Value = DateTime.Today.AddMonths(3);
             KategorileriYukle();
 
             if (_duzenlenecekUrunId.HasValue)
             {
-                Text = "Ürün Güncelle";
                 UrunBilgileriniYukle(_duzenlenecekUrunId.Value);
-            }
-            else
-            {
-                Text = "Yeni Ürün Ekle";
             }
         }
 
-        private void ArayuzOlustur()
+        private void BtnIptal_Click(object sender, EventArgs e)
         {
-            Size = new Size(440, 500);
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            BackColor = Color.White;
-            Font = new Font("Segoe UI", 9.5f);
-
-            int y = 20;
-            int lblX = 25, ctrlX = 165, ctrlW = 230;
-
-            Controls.Add(new Label { Text = "Barkod:", Location = new Point(lblX, y + 3), AutoSize = true });
-            txtBarkod = new TextBox { Location = new Point(ctrlX, y), Width = ctrlW };
-            Controls.Add(txtBarkod);
-            y += 40;
-
-            Controls.Add(new Label { Text = "Ürün Adı:", Location = new Point(lblX, y + 3), AutoSize = true });
-            txtUrunAdi = new TextBox { Location = new Point(ctrlX, y), Width = ctrlW };
-            Controls.Add(txtUrunAdi);
-            y += 40;
-
-            Controls.Add(new Label { Text = "Kategori:", Location = new Point(lblX, y + 3), AutoSize = true });
-            cmbKategori = new ComboBox { Location = new Point(ctrlX, y), Width = ctrlW, DropDownStyle = ComboBoxStyle.DropDownList };
-            cmbKategori.SelectedIndexChanged += CmbKategori_SelectedIndexChanged;
-            Controls.Add(cmbKategori);
-            y += 40;
-
-            Controls.Add(new Label { Text = "Birim Fiyat (TL):", Location = new Point(lblX, y + 3), AutoSize = true });
-            txtFiyat = new TextBox { Location = new Point(ctrlX, y), Width = ctrlW };
-            Controls.Add(txtFiyat);
-            y += 40;
-
-            Controls.Add(new Label { Text = "Stok Miktarı:", Location = new Point(lblX, y + 3), AutoSize = true });
-            nudStok = new NumericUpDown { Location = new Point(ctrlX, y), Width = ctrlW, Minimum = 0, Maximum = 100000 };
-            Controls.Add(nudStok);
-            y += 40;
-
-            Controls.Add(new Label { Text = "Kritik Stok:", Location = new Point(lblX, y + 3), AutoSize = true });
-            nudKritikStok = new NumericUpDown { Location = new Point(ctrlX, y), Width = ctrlW, Minimum = 0, Maximum = 10000, Value = 10 };
-            Controls.Add(nudKritikStok);
-            y += 40;
-
-            Controls.Add(new Label { Text = "KDV Oranı (%):", Location = new Point(lblX, y + 3), AutoSize = true });
-            txtKdv = new TextBox { Location = new Point(ctrlX, y), Width = ctrlW, Text = "20" };
-            Controls.Add(txtKdv);
-            y += 40;
-
-            lblSkt = new Label { Text = "Son Kullanma Tarihi:", Location = new Point(lblX, y + 3), AutoSize = true };
-            dtpSkt = new DateTimePicker { Location = new Point(ctrlX, y), Width = ctrlW, Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddMonths(3) };
-            Controls.Add(lblSkt);
-            Controls.Add(dtpSkt);
-            y += 40;
-
-            lblGaranti = new Label { Text = "Garanti Süresi (Ay):", Location = new Point(lblX, y + 3), AutoSize = true };
-            nudGaranti = new NumericUpDown { Location = new Point(ctrlX, y), Width = ctrlW, Minimum = 0, Maximum = 120, Value = 24 };
-            Controls.Add(lblGaranti);
-            Controls.Add(nudGaranti);
-            y += 50;
-
-            Button btnKaydet = new Button
-            {
-                Text = "Kaydet",
-                Location = new Point(165, y),
-                Size = new Size(110, 36),
-                BackColor = Color.FromArgb(27, 54, 93),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
-            btnKaydet.Click += BtnKaydet_Click;
-
-            Button btnIptal = new Button
-            {
-                Text = "İptal",
-                Location = new Point(285, y),
-                Size = new Size(110, 36),
-                BackColor = Color.FromArgb(226, 232, 240),
-                ForeColor = Color.Black,
-                FlatStyle = FlatStyle.Flat
-            };
-            btnIptal.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
-
-            Controls.Add(btnKaydet);
-            Controls.Add(btnIptal);
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
         private void KategorileriYukle()
