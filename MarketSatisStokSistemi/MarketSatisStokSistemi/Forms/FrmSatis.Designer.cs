@@ -2,15 +2,8 @@
 {
     partial class FrmSatis
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlUst = new System.Windows.Forms.Panel();
@@ -42,6 +31,8 @@
             this.lblOdemeTuru = new System.Windows.Forms.Label();
             this.lblGenelToplamDeger = new System.Windows.Forms.Label();
             this.lblGenelToplamBaslik = new System.Windows.Forms.Label();
+            this.lblUygulananIndirim = new System.Windows.Forms.Label();
+            this.btnKampanya10 = new System.Windows.Forms.Button();
             this.btnIndirimUygula = new System.Windows.Forms.Button();
             this.txtIndirim = new System.Windows.Forms.TextBox();
             this.lblIndirimBaslik = new System.Windows.Forms.Label();
@@ -74,7 +65,7 @@
             this.pnlUst.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlUst.Location = new System.Drawing.Point(0, 0);
             this.pnlUst.Name = "pnlUst";
-            this.pnlUst.Size = new System.Drawing.Size(1060, 68);
+            this.pnlUst.Size = new System.Drawing.Size(1080, 68);
             this.pnlUst.TabIndex = 0;
             // 
             // lblBarkod
@@ -170,15 +161,17 @@
             this.pnlSag.Controls.Add(this.lblIndirimBaslik);
             this.pnlSag.Controls.Add(this.txtIndirim);
             this.pnlSag.Controls.Add(this.btnIndirimUygula);
+            this.pnlSag.Controls.Add(this.btnKampanya10);
+            this.pnlSag.Controls.Add(this.lblUygulananIndirim);
             this.pnlSag.Controls.Add(this.lblGenelToplamBaslik);
             this.pnlSag.Controls.Add(this.lblGenelToplamDeger);
             this.pnlSag.Controls.Add(this.lblOdemeTuru);
             this.pnlSag.Controls.Add(this.cmbOdemeTuru);
             this.pnlSag.Controls.Add(this.btnSatisiTamamla);
             this.pnlSag.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlSag.Location = new System.Drawing.Point(750, 68);
+            this.pnlSag.Location = new System.Drawing.Point(740, 68);
             this.pnlSag.Name = "pnlSag";
-            this.pnlSag.Size = new System.Drawing.Size(310, 552);
+            this.pnlSag.Size = new System.Drawing.Size(340, 552);
             this.pnlSag.TabIndex = 1;
             // 
             // lblOzetBaslik
@@ -186,7 +179,7 @@
             this.lblOzetBaslik.AutoSize = true;
             this.lblOzetBaslik.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblOzetBaslik.ForeColor = System.Drawing.Color.FromArgb(27, 54, 93);
-            this.lblOzetBaslik.Location = new System.Drawing.Point(20, 20);
+            this.lblOzetBaslik.Location = new System.Drawing.Point(20, 18);
             this.lblOzetBaslik.Name = "lblOzetBaslik";
             this.lblOzetBaslik.Size = new System.Drawing.Size(96, 20);
             this.lblOzetBaslik.TabIndex = 0;
@@ -195,7 +188,7 @@
             // lblAraToplamBaslik
             // 
             this.lblAraToplamBaslik.AutoSize = true;
-            this.lblAraToplamBaslik.Location = new System.Drawing.Point(20, 65);
+            this.lblAraToplamBaslik.Location = new System.Drawing.Point(20, 58);
             this.lblAraToplamBaslik.Name = "lblAraToplamBaslik";
             this.lblAraToplamBaslik.Size = new System.Drawing.Size(78, 17);
             this.lblAraToplamBaslik.TabIndex = 1;
@@ -205,7 +198,7 @@
             // 
             this.lblAraToplamDeger.AutoSize = true;
             this.lblAraToplamDeger.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblAraToplamDeger.Location = new System.Drawing.Point(155, 63);
+            this.lblAraToplamDeger.Location = new System.Drawing.Point(175, 56);
             this.lblAraToplamDeger.Name = "lblAraToplamDeger";
             this.lblAraToplamDeger.Size = new System.Drawing.Size(55, 19);
             this.lblAraToplamDeger.TabIndex = 2;
@@ -214,7 +207,7 @@
             // lblKdvBaslik
             // 
             this.lblKdvBaslik.AutoSize = true;
-            this.lblKdvBaslik.Location = new System.Drawing.Point(20, 100);
+            this.lblKdvBaslik.Location = new System.Drawing.Point(20, 92);
             this.lblKdvBaslik.Name = "lblKdvBaslik";
             this.lblKdvBaslik.Size = new System.Drawing.Size(83, 17);
             this.lblKdvBaslik.TabIndex = 3;
@@ -224,7 +217,7 @@
             // 
             this.lblToplamKdvDeger.AutoSize = true;
             this.lblToplamKdvDeger.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblToplamKdvDeger.Location = new System.Drawing.Point(155, 98);
+            this.lblToplamKdvDeger.Location = new System.Drawing.Point(175, 90);
             this.lblToplamKdvDeger.Name = "lblToplamKdvDeger";
             this.lblToplamKdvDeger.Size = new System.Drawing.Size(55, 19);
             this.lblToplamKdvDeger.TabIndex = 4;
@@ -233,7 +226,7 @@
             // lblIndirimBaslik
             // 
             this.lblIndirimBaslik.AutoSize = true;
-            this.lblIndirimBaslik.Location = new System.Drawing.Point(20, 140);
+            this.lblIndirimBaslik.Location = new System.Drawing.Point(20, 132);
             this.lblIndirimBaslik.Name = "lblIndirimBaslik";
             this.lblIndirimBaslik.Size = new System.Drawing.Size(76, 17);
             this.lblIndirimBaslik.TabIndex = 5;
@@ -241,9 +234,9 @@
             // 
             // txtIndirim
             // 
-            this.txtIndirim.Location = new System.Drawing.Point(115, 137);
+            this.txtIndirim.Location = new System.Drawing.Point(102, 129);
             this.txtIndirim.Name = "txtIndirim";
-            this.txtIndirim.Size = new System.Drawing.Size(85, 24);
+            this.txtIndirim.Size = new System.Drawing.Size(60, 24);
             this.txtIndirim.TabIndex = 6;
             this.txtIndirim.Text = "0";
             // 
@@ -251,22 +244,47 @@
             // 
             this.btnIndirimUygula.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
             this.btnIndirimUygula.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnIndirimUygula.Location = new System.Drawing.Point(208, 135);
+            this.btnIndirimUygula.Location = new System.Drawing.Point(168, 127);
             this.btnIndirimUygula.Name = "btnIndirimUygula";
-            this.btnIndirimUygula.Size = new System.Drawing.Size(80, 28);
+            this.btnIndirimUygula.Size = new System.Drawing.Size(62, 28);
             this.btnIndirimUygula.TabIndex = 7;
             this.btnIndirimUygula.Text = "Uygula";
             this.btnIndirimUygula.UseVisualStyleBackColor = false;
             this.btnIndirimUygula.Click += new System.EventHandler(this.BtnIndirimUygula_Click);
             // 
+            // btnKampanya10
+            // 
+            this.btnKampanya10.BackColor = System.Drawing.Color.FromArgb(217, 119, 6);
+            this.btnKampanya10.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnKampanya10.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnKampanya10.ForeColor = System.Drawing.Color.White;
+            this.btnKampanya10.Location = new System.Drawing.Point(235, 127);
+            this.btnKampanya10.Name = "btnKampanya10";
+            this.btnKampanya10.Size = new System.Drawing.Size(90, 28);
+            this.btnKampanya10.TabIndex = 8;
+            this.btnKampanya10.Text = "%10 Kampanya";
+            this.btnKampanya10.UseVisualStyleBackColor = false;
+            this.btnKampanya10.Click += new System.EventHandler(this.BtnKampanya10_Click);
+            // 
+            // lblUygulananIndirim
+            // 
+            this.lblUygulananIndirim.AutoSize = true;
+            this.lblUygulananIndirim.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
+            this.lblUygulananIndirim.ForeColor = System.Drawing.Color.FromArgb(185, 28, 28);
+            this.lblUygulananIndirim.Location = new System.Drawing.Point(20, 163);
+            this.lblUygulananIndirim.Name = "lblUygulananIndirim";
+            this.lblUygulananIndirim.Size = new System.Drawing.Size(149, 15);
+            this.lblUygulananIndirim.TabIndex = 9;
+            this.lblUygulananIndirim.Text = "Uygulanan İndirim: 0,00 TL";
+            // 
             // lblGenelToplamBaslik
             // 
             this.lblGenelToplamBaslik.AutoSize = true;
             this.lblGenelToplamBaslik.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            this.lblGenelToplamBaslik.Location = new System.Drawing.Point(20, 195);
+            this.lblGenelToplamBaslik.Location = new System.Drawing.Point(20, 200);
             this.lblGenelToplamBaslik.Name = "lblGenelToplamBaslik";
             this.lblGenelToplamBaslik.Size = new System.Drawing.Size(121, 19);
-            this.lblGenelToplamBaslik.TabIndex = 8;
+            this.lblGenelToplamBaslik.TabIndex = 10;
             this.lblGenelToplamBaslik.Text = "GENEL TOPLAM:";
             // 
             // lblGenelToplamDeger
@@ -274,10 +292,10 @@
             this.lblGenelToplamDeger.AutoSize = true;
             this.lblGenelToplamDeger.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.lblGenelToplamDeger.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
-            this.lblGenelToplamDeger.Location = new System.Drawing.Point(20, 222);
+            this.lblGenelToplamDeger.Location = new System.Drawing.Point(20, 226);
             this.lblGenelToplamDeger.Name = "lblGenelToplamDeger";
             this.lblGenelToplamDeger.Size = new System.Drawing.Size(96, 32);
-            this.lblGenelToplamDeger.TabIndex = 9;
+            this.lblGenelToplamDeger.TabIndex = 11;
             this.lblGenelToplamDeger.Text = "0,00 TL";
             // 
             // lblOdemeTuru
@@ -286,7 +304,7 @@
             this.lblOdemeTuru.Location = new System.Drawing.Point(20, 285);
             this.lblOdemeTuru.Name = "lblOdemeTuru";
             this.lblOdemeTuru.Size = new System.Drawing.Size(85, 17);
-            this.lblOdemeTuru.TabIndex = 10;
+            this.lblOdemeTuru.TabIndex = 12;
             this.lblOdemeTuru.Text = "Ödeme Türü:";
             // 
             // cmbOdemeTuru
@@ -298,8 +316,8 @@
             "Kredi Kartı"});
             this.cmbOdemeTuru.Location = new System.Drawing.Point(20, 310);
             this.cmbOdemeTuru.Name = "cmbOdemeTuru";
-            this.cmbOdemeTuru.Size = new System.Drawing.Size(268, 25);
-            this.cmbOdemeTuru.TabIndex = 11;
+            this.cmbOdemeTuru.Size = new System.Drawing.Size(300, 25);
+            this.cmbOdemeTuru.TabIndex = 13;
             // 
             // btnSatisiTamamla
             // 
@@ -309,9 +327,9 @@
             this.btnSatisiTamamla.ForeColor = System.Drawing.Color.White;
             this.btnSatisiTamamla.Location = new System.Drawing.Point(20, 365);
             this.btnSatisiTamamla.Name = "btnSatisiTamamla";
-            this.btnSatisiTamamla.Size = new System.Drawing.Size(268, 48);
-            this.btnSatisiTamamla.TabIndex = 12;
-            this.btnSatisiTamamla.Text = "SATIŞI TAMAMLA";
+            this.btnSatisiTamamla.Size = new System.Drawing.Size(300, 48);
+            this.btnSatisiTamamla.TabIndex = 14;
+            this.btnSatisiTamamla.Text = "SATIŞI TAMAMLA && FİŞ ÖNİZLE";
             this.btnSatisiTamamla.UseVisualStyleBackColor = false;
             this.btnSatisiTamamla.Click += new System.EventHandler(this.BtnSatisiTamamla_Click);
             // 
@@ -323,7 +341,7 @@
             this.pnlAltPolimorfik.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pnlAltPolimorfik.Location = new System.Drawing.Point(0, 485);
             this.pnlAltPolimorfik.Name = "pnlAltPolimorfik";
-            this.pnlAltPolimorfik.Size = new System.Drawing.Size(750, 135);
+            this.pnlAltPolimorfik.Size = new System.Drawing.Size(740, 135);
             this.pnlAltPolimorfik.TabIndex = 2;
             // 
             // lblPolimorfikBaslik
@@ -346,7 +364,7 @@
             this.lstPolimorfikBilgi.ItemHeight = 17;
             this.lstPolimorfikBilgi.Location = new System.Drawing.Point(12, 30);
             this.lstPolimorfikBilgi.Name = "lstPolimorfikBilgi";
-            this.lstPolimorfikBilgi.Size = new System.Drawing.Size(725, 89);
+            this.lstPolimorfikBilgi.Size = new System.Drawing.Size(715, 89);
             this.lstPolimorfikBilgi.TabIndex = 1;
             // 
             // dgvSepet
@@ -364,14 +382,14 @@
             this.dgvSepet.ReadOnly = true;
             this.dgvSepet.RowHeadersVisible = false;
             this.dgvSepet.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvSepet.Size = new System.Drawing.Size(750, 417);
+            this.dgvSepet.Size = new System.Drawing.Size(740, 417);
             this.dgvSepet.TabIndex = 3;
             // 
             // FrmSatis
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
-            this.ClientSize = new System.Drawing.Size(1060, 620);
+            this.ClientSize = new System.Drawing.Size(1080, 620);
             this.Controls.Add(this.dgvSepet);
             this.Controls.Add(this.pnlAltPolimorfik);
             this.Controls.Add(this.pnlSag);
@@ -411,6 +429,8 @@
         private System.Windows.Forms.Label lblIndirimBaslik;
         private System.Windows.Forms.TextBox txtIndirim;
         private System.Windows.Forms.Button btnIndirimUygula;
+        private System.Windows.Forms.Button btnKampanya10;
+        private System.Windows.Forms.Label lblUygulananIndirim;
         private System.Windows.Forms.Label lblGenelToplamBaslik;
         private System.Windows.Forms.Label lblGenelToplamDeger;
         private System.Windows.Forms.Label lblOdemeTuru;

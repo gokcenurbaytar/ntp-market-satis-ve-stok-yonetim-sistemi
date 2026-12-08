@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Data.SqlClient;
+using System.IO;
+using System.Text;
 using MarketSatisStokSistemi.Models;
 
 namespace MarketSatisStokSistemi.Data
 {
     public class SatisIslem : IDisposable
     {
-        // Data/VeriTabani.cs içindeki bağlantı cümlen farklıysa burayı onunla eşitle
         private readonly string _connectionString =
             @"Server=localhost;Database=MarketSatisStokDB;Trusted_Connection=True;TrustServerCertificate=True;";
 
@@ -14,6 +15,9 @@ namespace MarketSatisStokSistemi.Data
         private SqlTransaction _transaction;
         private bool _tamamlandi;
         private bool _disposed;
+        private string _fisLogMetni;
+
+        public string SonFisMetni => _fisLogMetni;
 
         public SatisIslem()
         {
@@ -29,7 +33,6 @@ namespace MarketSatisStokSistemi.Data
 
             string fisNo = $"FIS-{DateTime.Now:yyyyMMdd-HHmmss}";
 
-            // 1. Satislar tablosuna fiş başlığını ekle ve oluşan SatisID'yi al
             string sqlSatis = @"
                 INSERT INTO dbo.Satislar
                     (FisNo, SatisTarihi, AraToplam, ToplamKdv, IndirimTutari, GenelToplam, OdemeTuru)
@@ -50,10 +53,8 @@ namespace MarketSatisStokSistemi.Data
                 satisId = Convert.ToInt32(cmdSatis.ExecuteScalar());
             }
 
-            // 2. Her sepet kalemi için SatisKalemleri, stok düşümü ve StokHareketleri kaydı
             foreach (SepetKalemi kalem in sepet.Kalemler)
             {
-                // 2a. SatisKalemleri
                 string sqlKalem = @"
                     INSERT INTO dbo.SatisKalemleri
                         (SatisID, UrunID, Adet, BirimFiyat, KdvOrani, SatirToplam)
@@ -71,7 +72,6 @@ namespace MarketSatisStokSistemi.Data
                     cmdKalem.ExecuteNonQuery();
                 }
 
-                // 2b. Urunler stok düşümü
                 string sqlStokDus = @"
                     UPDATE dbo.Urunler
                     SET StokMiktari = StokMiktari - @adet
@@ -87,7 +87,6 @@ namespace MarketSatisStokSistemi.Data
                         throw new InvalidOperationException($"'{kalem.Urun.UrunAdi}' için güncel stok yetersiz, satış iptal edildi.");
                 }
 
-                // 2c. StokHareketleri (CIKIS)
                 string sqlHareket = @"
                     INSERT INTO dbo.StokHareketleri
                         (UrunID, HareketTuru, Miktar, HareketTarihi, Aciklama)
@@ -105,7 +104,23 @@ namespace MarketSatisStokSistemi.Data
 
             _transaction.Commit();
             _tamamlandi = true;
+            _fisLogMetni = sepet.FisMetniOlustur(fisNo, odemeTuru);
             return fisNo;
+        }
+
+        private void FisLoguDosyayaYaz()
+        {
+            if (string.IsNullOrWhiteSpace(_fisLogMetni))
+                return;
+
+            string logKlasoru = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Logs");
+            if (!Directory.Exists(logKlasoru))
+            {
+                Directory.CreateDirectory(logKlasoru);
+            }
+
+            string logDosyasi = Path.Combine(logKlasoru, "fis_log.txt");
+            File.AppendAllText(logDosyasi, _fisLogMetni + Environment.NewLine, Encoding.UTF8);
         }
 
         public void Dispose()
@@ -114,14 +129,17 @@ namespace MarketSatisStokSistemi.Data
 
             try
             {
-                if (!_tamamlandi && _transaction != null)
+                if (_tamamlandi)
+                {
+                    FisLoguDosyayaYaz();
+                }
+                else if (_transaction != null)
                 {
                     _transaction.Rollback();
                 }
             }
             catch
             {
-                // Bağlantı zaten kopmuşsa rollback hatasını yut
             }
             finally
             {

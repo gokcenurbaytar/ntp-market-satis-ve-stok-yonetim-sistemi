@@ -2,15 +2,8 @@
 {
     partial class FrmRaporlar
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlUst = new System.Windows.Forms.Panel();
@@ -51,6 +40,8 @@
             this.btnHizliStokEkle = new System.Windows.Forms.Button();
             this.nudStokEkleMiktar = new System.Windows.Forms.NumericUpDown();
             this.lblStokEkleBilgi = new System.Windows.Forms.Label();
+            this.tpEnCokSatanlar = new System.Windows.Forms.TabPage();
+            this.dgvEnCokSatanlar = new System.Windows.Forms.DataGridView();
             this.tpSatisGecmisi = new System.Windows.Forms.TabPage();
             this.dgvSatislar = new System.Windows.Forms.DataGridView();
             this.pnlFisDetay = new System.Windows.Forms.Panel();
@@ -76,6 +67,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvKritikStok)).BeginInit();
             this.pnlStokGiris.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudStokEkleMiktar)).BeginInit();
+            this.tpEnCokSatanlar.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvEnCokSatanlar)).BeginInit();
             this.tpSatisGecmisi.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSatislar)).BeginInit();
             this.pnlFisDetay.SuspendLayout();
@@ -270,6 +263,7 @@
             // tabRaporlar
             // 
             this.tabRaporlar.Controls.Add(this.tpKritikStok);
+            this.tabRaporlar.Controls.Add(this.tpEnCokSatanlar);
             this.tabRaporlar.Controls.Add(this.tpSatisGecmisi);
             this.tabRaporlar.Controls.Add(this.tpStokHareketleri);
             this.tabRaporlar.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -354,6 +348,35 @@
             this.dgvKritikStok.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvKritikStok.Size = new System.Drawing.Size(1066, 416);
             this.dgvKritikStok.TabIndex = 1;
+            // 
+            // tpEnCokSatanlar
+            // 
+            this.tpEnCokSatanlar.BackColor = System.Drawing.Color.White;
+            this.tpEnCokSatanlar.Controls.Add(this.dgvEnCokSatanlar);
+            this.tpEnCokSatanlar.Location = new System.Drawing.Point(4, 26);
+            this.tpEnCokSatanlar.Name = "tpEnCokSatanlar";
+            this.tpEnCokSatanlar.Padding = new System.Windows.Forms.Padding(3);
+            this.tpEnCokSatanlar.Size = new System.Drawing.Size(1072, 474);
+            this.tpEnCokSatanlar.TabIndex = 3;
+            this.tpEnCokSatanlar.Text = "En Çok Satan Ürünler";
+            // 
+            // dgvEnCokSatanlar
+            // 
+            this.dgvEnCokSatanlar.AllowUserToAddRows = false;
+            this.dgvEnCokSatanlar.AllowUserToDeleteRows = false;
+            this.dgvEnCokSatanlar.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvEnCokSatanlar.BackgroundColor = System.Drawing.Color.White;
+            this.dgvEnCokSatanlar.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvEnCokSatanlar.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvEnCokSatanlar.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvEnCokSatanlar.Location = new System.Drawing.Point(3, 3);
+            this.dgvEnCokSatanlar.MultiSelect = false;
+            this.dgvEnCokSatanlar.Name = "dgvEnCokSatanlar";
+            this.dgvEnCokSatanlar.ReadOnly = true;
+            this.dgvEnCokSatanlar.RowHeadersVisible = false;
+            this.dgvEnCokSatanlar.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvEnCokSatanlar.Size = new System.Drawing.Size(1066, 468);
+            this.dgvEnCokSatanlar.TabIndex = 0;
             // 
             // tpSatisGecmisi
             // 
@@ -563,6 +586,8 @@
             this.pnlStokGiris.ResumeLayout(false);
             this.pnlStokGiris.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudStokEkleMiktar)).EndInit();
+            this.tpEnCokSatanlar.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvEnCokSatanlar)).EndInit();
             this.tpSatisGecmisi.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvSatislar)).EndInit();
             this.pnlFisDetay.ResumeLayout(false);
@@ -600,6 +625,8 @@
         private System.Windows.Forms.NumericUpDown nudStokEkleMiktar;
         private System.Windows.Forms.Button btnHizliStokEkle;
         private System.Windows.Forms.DataGridView dgvKritikStok;
+        private System.Windows.Forms.TabPage tpEnCokSatanlar;
+        private System.Windows.Forms.DataGridView dgvEnCokSatanlar;
         private System.Windows.Forms.TabPage tpSatisGecmisi;
         private System.Windows.Forms.Panel pnlSatisFiltre;
         private System.Windows.Forms.Label lblBaslangic;

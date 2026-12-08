@@ -2,15 +2,8 @@
 {
     partial class FrmUrunForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,13 +15,8 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-
             this.lblBarkod = new System.Windows.Forms.Label();
             this.txtBarkod = new System.Windows.Forms.TextBox();
             this.lblUrunAdi = new System.Windows.Forms.Label();
@@ -57,41 +45,41 @@
             // lblBarkod
             // 
             this.lblBarkod.AutoSize = true;
-            this.lblBarkod.Location = new System.Drawing.Point(25, 23);
+            this.lblBarkod.Location = new System.Drawing.Point(24, 24);
             this.lblBarkod.Name = "lblBarkod";
-            this.lblBarkod.Size = new System.Drawing.Size(52, 17);
+            this.lblBarkod.Size = new System.Drawing.Size(55, 17);
             this.lblBarkod.TabIndex = 0;
             this.lblBarkod.Text = "Barkod:";
             // 
             // txtBarkod
             // 
-            this.txtBarkod.Location = new System.Drawing.Point(165, 20);
+            this.txtBarkod.Location = new System.Drawing.Point(175, 21);
             this.txtBarkod.Name = "txtBarkod";
-            this.txtBarkod.Size = new System.Drawing.Size(230, 24);
+            this.txtBarkod.Size = new System.Drawing.Size(245, 24);
             this.txtBarkod.TabIndex = 1;
             // 
             // lblUrunAdi
             // 
             this.lblUrunAdi.AutoSize = true;
-            this.lblUrunAdi.Location = new System.Drawing.Point(25, 63);
+            this.lblUrunAdi.Location = new System.Drawing.Point(24, 62);
             this.lblUrunAdi.Name = "lblUrunAdi";
-            this.lblUrunAdi.Size = new System.Drawing.Size(62, 17);
+            this.lblUrunAdi.Size = new System.Drawing.Size(65, 17);
             this.lblUrunAdi.TabIndex = 2;
             this.lblUrunAdi.Text = "Ürün Adı:";
             // 
             // txtUrunAdi
             // 
-            this.txtUrunAdi.Location = new System.Drawing.Point(165, 60);
+            this.txtUrunAdi.Location = new System.Drawing.Point(175, 59);
             this.txtUrunAdi.Name = "txtUrunAdi";
-            this.txtUrunAdi.Size = new System.Drawing.Size(230, 24);
+            this.txtUrunAdi.Size = new System.Drawing.Size(245, 24);
             this.txtUrunAdi.TabIndex = 3;
             // 
             // lblKategori
             // 
             this.lblKategori.AutoSize = true;
-            this.lblKategori.Location = new System.Drawing.Point(25, 103);
+            this.lblKategori.Location = new System.Drawing.Point(24, 100);
             this.lblKategori.Name = "lblKategori";
-            this.lblKategori.Size = new System.Drawing.Size(60, 17);
+            this.lblKategori.Size = new System.Drawing.Size(62, 17);
             this.lblKategori.TabIndex = 4;
             this.lblKategori.Text = "Kategori:";
             // 
@@ -99,126 +87,127 @@
             // 
             this.cmbKategori.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbKategori.FormattingEnabled = true;
-            this.cmbKategori.Location = new System.Drawing.Point(165, 100);
+            this.cmbKategori.Location = new System.Drawing.Point(175, 97);
             this.cmbKategori.Name = "cmbKategori";
-            this.cmbKategori.Size = new System.Drawing.Size(230, 25);
+            this.cmbKategori.Size = new System.Drawing.Size(245, 25);
             this.cmbKategori.TabIndex = 5;
             this.cmbKategori.SelectedIndexChanged += new System.EventHandler(this.CmbKategori_SelectedIndexChanged);
             // 
             // lblFiyat
             // 
             this.lblFiyat.AutoSize = true;
-            this.lblFiyat.Location = new System.Drawing.Point(25, 143);
+            this.lblFiyat.Location = new System.Drawing.Point(24, 138);
             this.lblFiyat.Name = "lblFiyat";
-            this.lblFiyat.Size = new System.Drawing.Size(96, 17);
+            this.lblFiyat.Size = new System.Drawing.Size(102, 17);
             this.lblFiyat.TabIndex = 6;
             this.lblFiyat.Text = "Birim Fiyat (TL):";
             // 
             // txtFiyat
             // 
-            this.txtFiyat.Location = new System.Drawing.Point(165, 140);
+            this.txtFiyat.Location = new System.Drawing.Point(175, 135);
             this.txtFiyat.Name = "txtFiyat";
-            this.txtFiyat.Size = new System.Drawing.Size(230, 24);
+            this.txtFiyat.Size = new System.Drawing.Size(245, 24);
             this.txtFiyat.TabIndex = 7;
             // 
             // lblStok
             // 
             this.lblStok.AutoSize = true;
-            this.lblStok.Location = new System.Drawing.Point(25, 183);
+            this.lblStok.Location = new System.Drawing.Point(24, 176);
             this.lblStok.Name = "lblStok";
-            this.lblStok.Size = new System.Drawing.Size(83, 17);
+            this.lblStok.Size = new System.Drawing.Size(87, 17);
             this.lblStok.TabIndex = 8;
             this.lblStok.Text = "Stok Miktarı:";
             // 
             // nudStok
             // 
-            this.nudStok.Location = new System.Drawing.Point(165, 180);
+            this.nudStok.Location = new System.Drawing.Point(175, 174);
             this.nudStok.Maximum = 100000m;
             this.nudStok.Minimum = 0m;
             this.nudStok.Name = "nudStok";
-            this.nudStok.Size = new System.Drawing.Size(230, 24);
+            this.nudStok.Size = new System.Drawing.Size(120, 24);
             this.nudStok.TabIndex = 9;
             // 
             // lblKritikStok
             // 
             this.lblKritikStok.AutoSize = true;
-            this.lblKritikStok.Location = new System.Drawing.Point(25, 223);
+            this.lblKritikStok.Location = new System.Drawing.Point(24, 214);
             this.lblKritikStok.Name = "lblKritikStok";
-            this.lblKritikStok.Size = new System.Drawing.Size(70, 17);
+            this.lblKritikStok.Size = new System.Drawing.Size(108, 17);
             this.lblKritikStok.TabIndex = 10;
-            this.lblKritikStok.Text = "Kritik Stok:";
+            this.lblKritikStok.Text = "Kritik Stok Sınırı:";
             // 
             // nudKritikStok
             // 
-            this.nudKritikStok.Location = new System.Drawing.Point(165, 220);
+            this.nudKritikStok.Location = new System.Drawing.Point(175, 212);
             this.nudKritikStok.Maximum = 10000m;
             this.nudKritikStok.Minimum = 0m;
             this.nudKritikStok.Name = "nudKritikStok";
-            this.nudKritikStok.Size = new System.Drawing.Size(230, 24);
+            this.nudKritikStok.Size = new System.Drawing.Size(120, 24);
             this.nudKritikStok.TabIndex = 11;
             this.nudKritikStok.Value = 10m;
             // 
             // lblKdv
             // 
             this.lblKdv.AutoSize = true;
-            this.lblKdv.Location = new System.Drawing.Point(25, 263);
+            this.lblKdv.Location = new System.Drawing.Point(24, 252);
             this.lblKdv.Name = "lblKdv";
-            this.lblKdv.Size = new System.Drawing.Size(93, 17);
+            this.lblKdv.Size = new System.Drawing.Size(83, 17);
             this.lblKdv.TabIndex = 12;
-            this.lblKdv.Text = "KDV Oranı (%):";
+            this.lblKdv.Text = "KDV Oranı %:";
             // 
             // txtKdv
             // 
-            this.txtKdv.Location = new System.Drawing.Point(165, 260);
+            this.txtKdv.Location = new System.Drawing.Point(175, 249);
             this.txtKdv.Name = "txtKdv";
-            this.txtKdv.Size = new System.Drawing.Size(230, 24);
+            this.txtKdv.Size = new System.Drawing.Size(120, 24);
             this.txtKdv.TabIndex = 13;
             this.txtKdv.Text = "20";
             // 
             // lblSkt
             // 
             this.lblSkt.AutoSize = true;
-            this.lblSkt.Location = new System.Drawing.Point(25, 303);
+            this.lblSkt.Location = new System.Drawing.Point(24, 290);
             this.lblSkt.Name = "lblSkt";
-            this.lblSkt.Size = new System.Drawing.Size(129, 17);
+            this.lblSkt.Size = new System.Drawing.Size(134, 17);
             this.lblSkt.TabIndex = 14;
             this.lblSkt.Text = "Son Kullanma Tarihi:";
             // 
             // dtpSkt
             // 
             this.dtpSkt.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtpSkt.Location = new System.Drawing.Point(165, 300);
+            this.dtpSkt.Location = new System.Drawing.Point(175, 287);
             this.dtpSkt.Name = "dtpSkt";
-            this.dtpSkt.Size = new System.Drawing.Size(230, 24);
+            this.dtpSkt.Size = new System.Drawing.Size(145, 24);
             this.dtpSkt.TabIndex = 15;
             // 
             // lblGaranti
             // 
             this.lblGaranti.AutoSize = true;
-            this.lblGaranti.Location = new System.Drawing.Point(25, 343);
+            this.lblGaranti.Location = new System.Drawing.Point(24, 328);
             this.lblGaranti.Name = "lblGaranti";
-            this.lblGaranti.Size = new System.Drawing.Size(119, 17);
+            this.lblGaranti.Size = new System.Drawing.Size(121, 17);
             this.lblGaranti.TabIndex = 16;
             this.lblGaranti.Text = "Garanti Süresi (Ay):";
             // 
             // nudGaranti
             // 
-            this.nudGaranti.Location = new System.Drawing.Point(165, 340);
+            this.nudGaranti.Location = new System.Drawing.Point(175, 326);
             this.nudGaranti.Maximum = 120m;
             this.nudGaranti.Minimum = 0m;
             this.nudGaranti.Name = "nudGaranti";
-            this.nudGaranti.Size = new System.Drawing.Size(230, 24);
+            this.nudGaranti.Size = new System.Drawing.Size(120, 24);
             this.nudGaranti.TabIndex = 17;
             this.nudGaranti.Value = 24m;
             // 
             // btnKaydet
             // 
-            this.btnKaydet.BackColor = System.Drawing.Color.FromArgb(27, 54, 93);
+            this.btnKaydet.BackColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnKaydet.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnKaydet.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnKaydet.ForeColor = System.Drawing.Color.White;
-            this.btnKaydet.Location = new System.Drawing.Point(165, 390);
+            this.btnKaydet.Location = new System.Drawing.Point(175, 376);
             this.btnKaydet.Name = "btnKaydet";
-            this.btnKaydet.Size = new System.Drawing.Size(110, 36);
+            this.btnKaydet.Size = new System.Drawing.Size(118, 36);
             this.btnKaydet.TabIndex = 18;
             this.btnKaydet.Text = "Kaydet";
             this.btnKaydet.UseVisualStyleBackColor = false;
@@ -226,12 +215,13 @@
             // 
             // btnIptal
             // 
-            this.btnIptal.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
+            this.btnIptal.BackColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.btnIptal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnIptal.ForeColor = System.Drawing.Color.Black;
-            this.btnIptal.Location = new System.Drawing.Point(285, 390);
+            this.btnIptal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnIptal.ForeColor = System.Drawing.Color.White;
+            this.btnIptal.Location = new System.Drawing.Point(302, 376);
             this.btnIptal.Name = "btnIptal";
-            this.btnIptal.Size = new System.Drawing.Size(110, 36);
+            this.btnIptal.Size = new System.Drawing.Size(118, 36);
             this.btnIptal.TabIndex = 19;
             this.btnIptal.Text = "İptal";
             this.btnIptal.UseVisualStyleBackColor = false;
@@ -241,7 +231,7 @@
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(424, 461);
+            this.ClientSize = new System.Drawing.Size(455, 438);
             this.Controls.Add(this.lblBarkod);
             this.Controls.Add(this.txtBarkod);
             this.Controls.Add(this.lblUrunAdi);
@@ -268,7 +258,7 @@
             this.MinimizeBox = false;
             this.Name = "FrmUrunForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Yeni Ürün Ekle";
+            this.Text = "Ürün Bilgileri";
             this.Load += new System.EventHandler(this.FrmUrunForm_Load);
             ((System.ComponentModel.ISupportInitialize)(this.nudStok)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudKritikStok)).EndInit();

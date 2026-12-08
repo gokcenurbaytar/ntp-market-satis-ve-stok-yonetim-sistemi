@@ -6,66 +6,40 @@ namespace MarketSatisStokSistemi.Data
 {
     public class VeriTabani
     {
-        // Localhost üzerindeki MarketSatisStokDB veritabanına Windows Kimlik Doğrulaması ile bağlanır
-        private readonly string _baglantiDizesi =
-            "Server=localhost;Database=MarketSatisStokDB;Integrated Security=True;TrustServerCertificate=True;";
+        private readonly string _connectionString =
+            @"Server=localhost;Database=MarketSatisStokDB;Trusted_Connection=True;TrustServerCertificate=True;";
 
-        public SqlConnection BaglantiAl()
-        {
-            return new SqlConnection(_baglantiDizesi);
-        }
-
-        // SELECT sorgularını çalıştırıp DataGridView'e bağlanacak DataTable döndürür
-        public DataTable ExecuteQuery(string sorgu, params SqlParameter[] parametreler)
+        public DataTable ExecuteQuery(string sql, params SqlParameter[] parameters)
         {
             DataTable dt = new DataTable();
-
-            using (SqlConnection baglanti = BaglantiAl())
-            using (SqlCommand komut = new SqlCommand(sorgu, baglanti))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
-                if (parametreler != null && parametreler.Length > 0)
+                if (parameters != null && parameters.Length > 0)
                 {
-                    komut.Parameters.AddRange(parametreler);
+                    cmd.Parameters.AddRange(parameters);
                 }
 
-                using (SqlDataAdapter da = new SqlDataAdapter(komut))
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                 {
                     da.Fill(dt);
                 }
             }
-
             return dt;
         }
 
-        // INSERT, UPDATE, DELETE sorgularını çalıştırır; etkilenen satır sayısını döndürür
-        public int ExecuteNonQuery(string sorgu, params SqlParameter[] parametreler)
+        public int ExecuteNonQuery(string sql, params SqlParameter[] parameters)
         {
-            using (SqlConnection baglanti = BaglantiAl())
-            using (SqlCommand komut = new SqlCommand(sorgu, baglanti))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
-                if (parametreler != null && parametreler.Length > 0)
+                if (parameters != null && parameters.Length > 0)
                 {
-                    komut.Parameters.AddRange(parametreler);
+                    cmd.Parameters.AddRange(parameters);
                 }
 
-                baglanti.Open();
-                return komut.ExecuteNonQuery();
-            }
-        }
-
-        // Tek bir değer döndüren sorgular için (ör. COUNT, yeni eklenen ID vb.)
-        public object ExecuteScalar(string sorgu, params SqlParameter[] parametreler)
-        {
-            using (SqlConnection baglanti = BaglantiAl())
-            using (SqlCommand komut = new SqlCommand(sorgu, baglanti))
-            {
-                if (parametreler != null && parametreler.Length > 0)
-                {
-                    komut.Parameters.AddRange(parametreler);
-                }
-
-                baglanti.Open();
-                return komut.ExecuteScalar();
+                conn.Open();
+                return cmd.ExecuteNonQuery();
             }
         }
     }

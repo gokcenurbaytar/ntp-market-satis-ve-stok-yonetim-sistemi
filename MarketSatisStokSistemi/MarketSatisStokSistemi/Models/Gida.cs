@@ -4,16 +4,18 @@ namespace MarketSatisStokSistemi.Models
 {
     public class Gida : Urun
     {
+        public DateTime SonKullanmaTarihi { get; set; }
+
         public Gida(string barkod, string ad, decimal fiyat, int stok, DateTime sonKullanmaTarihi)
             : base(barkod, ad, fiyat, stok, 1)
         {
-            KdvOrani = 1.00m; // Temel gıda KDV oranı (%1)
+            KdvOrani = 1.00m;
             SonKullanmaTarihi = sonKullanmaTarihi.Date;
         }
 
         public bool SktGecmisMi()
         {
-            return SonKullanmaTarihi.HasValue && SonKullanmaTarihi.Value.Date < DateTime.Today;
+            return SonKullanmaTarihi.Date < DateTime.Today;
         }
 
         public override decimal KdvHesapla()
@@ -23,11 +25,7 @@ namespace MarketSatisStokSistemi.Models
 
         public override string BilgiYaz()
         {
-            string sktBilgi = SonKullanmaTarihi.HasValue
-                ? SonKullanmaTarihi.Value.ToString("dd.MM.yyyy")
-                : "Belirtilmemiş";
-
-            return $"[Gıda] {base.BilgiYaz()} | KDV: %{KdvOrani:0.##} | SKT: {sktBilgi}";
+            return $"[Gıda] {base.BilgiYaz()} | KDV: %{KdvOrani:0.##} | SKT: {SonKullanmaTarihi:dd.MM.yyyy}";
         }
     }
 }

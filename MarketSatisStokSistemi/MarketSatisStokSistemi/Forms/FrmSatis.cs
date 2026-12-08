@@ -63,7 +63,6 @@ namespace MarketSatisStokSistemi.Forms
                     return;
                 }
 
-                // KategoriID'ye göre Gida, Temizlik veya Elektronik alt sınıfını polimorfik olarak üret
                 Urun urun = VeritabanindanPolimorfikUrunOlustur(dt.Rows[0]);
                 int adet = (int)nudAdet.Value;
 
@@ -158,6 +157,19 @@ namespace MarketSatisStokSistemi.Forms
             }
         }
 
+        private void BtnKampanya10_Click(object sender, EventArgs e)
+        {
+            if (_sepet.BosMu)
+            {
+                MessageBox.Show("Kampanya uygulamak için önce sepete ürün ekleyin.", "Sepet Boş", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            _sepet.KampanyaIndirimiUygula(0.10m);
+            txtIndirim.Text = _sepet.IndirimTutari.Tutar.ToString("0.00");
+            SepetGorunumunuYenile();
+        }
+
         private void BtnSatisiTamamla_Click(object sender, EventArgs e)
         {
             if (_sepet.BosMu)
@@ -169,21 +181,18 @@ namespace MarketSatisStokSistemi.Forms
             try
             {
                 string odemeTuru = cmbOdemeTuru.SelectedItem?.ToString() ?? "Nakit";
-                string fisDetay = string.Join("\n", _sepet.PolimorfikFisSatirlariGetir());
-                string genelToplamMetin = _sepet.GenelToplam.ToString();
 
-                // IDisposable arayüzü ile transaction tabanlı güvenli satış kaydı
                 string fisNo;
                 using (SatisIslem islem = new SatisIslem())
                 {
                     fisNo = islem.SatisiTamamla(_sepet, odemeTuru);
                 }
 
-                MessageBox.Show(
-                    $"Satış başarıyla tamamlandı!\n\nFiş No: {fisNo}\nÖdeme Türü: {odemeTuru}\nGenel Toplam: {genelToplamMetin}\n\nKalemler:\n{fisDetay}",
-                    "Satış Fişi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                string fisMetni = _sepet.FisMetniOlustur(fisNo, odemeTuru);
+                using (FrmFisOnizleme frmOnizleme = new FrmFisOnizleme(fisMetni))
+                {
+                    frmOnizleme.ShowDialog();
+                }
 
                 _sepet.Temizle();
                 txtIndirim.Text = "0";
@@ -219,6 +228,11 @@ namespace MarketSatisStokSistemi.Forms
             lblAraToplamDeger.Text = _sepet.AraToplam.ToString();
             lblToplamKdvDeger.Text = _sepet.ToplamKdv.ToString();
             lblGenelToplamDeger.Text = _sepet.GenelToplam.ToString();
+
+            if (_sepet.KampanyaOrani > 0m)
+                lblUygulananIndirim.Text = $"Kampanya (%{_sepet.KampanyaOrani * 100:0.##}): -{_sepet.IndirimTutari}";
+            else
+                lblUygulananIndirim.Text = $"Uygulanan İndirim: -{_sepet.IndirimTutari}";
 
             lstPolimorfikBilgi.Items.Clear();
             foreach (string satir in _sepet.PolimorfikFisSatirlariGetir())

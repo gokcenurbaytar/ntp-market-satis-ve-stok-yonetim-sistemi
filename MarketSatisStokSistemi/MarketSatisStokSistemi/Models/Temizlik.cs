@@ -9,7 +9,7 @@ namespace MarketSatisStokSistemi.Models
         public Temizlik(string barkod, string ad, decimal fiyat, int stok, string kullanimAlani = "Genel Temizlik")
             : base(barkod, ad, fiyat, stok, 2)
         {
-            KdvOrani = 20.00m; // Temizlik ürünleri KDV oranı (%20)
+            KdvOrani = 20.00m;
             KullanimAlani = string.IsNullOrWhiteSpace(kullanimAlani) ? "Genel Temizlik" : kullanimAlani.Trim();
         }
 

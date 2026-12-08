@@ -12,16 +12,12 @@ namespace MarketSatisStokSistemi.Models
         public int StokMiktari { get; set; }
         public int KritikStok { get; set; }
         public decimal KdvOrani { get; set; }
-        public DateTime? SonKullanmaTarihi { get; set; }
-        public int? GarantiSuresiAy { get; set; }
 
-        // Aşırı Yüklenmiş Kurucu 1: Temel bilgilerle ürün oluşturur (Stok=0, Varsayılan Kategori=1)
         public Urun(string barkod, string ad, decimal fiyat)
             : this(barkod, ad, fiyat, 0, 1)
         {
         }
 
-        // Aşırı Yüklenmiş Kurucu 2: Tüm temel alanlarla ve doğrulamalarla ürün oluşturur
         public Urun(string barkod, string ad, decimal fiyat, int stok, int kategoriId)
         {
             if (string.IsNullOrWhiteSpace(barkod))
@@ -48,7 +44,6 @@ namespace MarketSatisStokSistemi.Models
             KdvOrani = 20.00m;
         }
 
-        // Hafta 3'te alt sınıflarda (Gida, Temizlik, Elektronik) override edilecek virtual metotlar
         public virtual decimal KdvHesapla()
         {
             return BirimFiyat * (KdvOrani / 100m);

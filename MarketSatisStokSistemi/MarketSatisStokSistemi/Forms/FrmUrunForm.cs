@@ -12,12 +12,10 @@ namespace MarketSatisStokSistemi.Forms
         private readonly VeriTabani _db = new VeriTabani();
         private readonly int? _duzenlenecekUrunId;
 
-        // Yeni ürün ekleme modu için kurucu
         public FrmUrunForm() : this(null)
         {
         }
 
-        // Güncelleme modu için aşırı yüklenmiş kurucu
         public FrmUrunForm(int? urunId)
         {
             InitializeComponent();
@@ -113,22 +111,29 @@ namespace MarketSatisStokSistemi.Forms
                 int katId = Convert.ToInt32(cmbKategori.SelectedValue);
                 int stok = (int)nudStok.Value;
 
-                // Urun sınıfı kurucusu üzerinden doğrulama (geçersiz veride ArgumentException fırlatır)
-                Urun urun = new Urun(txtBarkod.Text, txtUrunAdi.Text, fiyat, stok, katId)
-                {
-                    KritikStok = (int)nudKritikStok.Value,
-                    KdvOrani = kdv,
-                    SonKullanmaTarihi = (katId == 1) ? (DateTime?)dtpSkt.Value.Date : null,
-                    GarantiSuresiAy = (katId == 3) ? (int?)nudGaranti.Value : null
-                };
+                Urun urun;
+                if (katId == 1)
+                    urun = new Gida(txtBarkod.Text, txtUrunAdi.Text, fiyat, stok, dtpSkt.Value.Date);
+                else if (katId == 2)
+                    urun = new Temizlik(txtBarkod.Text, txtUrunAdi.Text, fiyat, stok);
+                else if (katId == 3)
+                    urun = new Elektronik(txtBarkod.Text, txtUrunAdi.Text, fiyat, stok, (int)nudGaranti.Value);
+                else
+                    urun = new Urun(txtBarkod.Text, txtUrunAdi.Text, fiyat, stok, katId);
+
+                urun.KritikStok = (int)nudKritikStok.Value;
+                urun.KdvOrani = kdv;
+
+                DateTime? skt = (urun is Gida gida) ? (DateTime?)gida.SonKullanmaTarihi : null;
+                int? garanti = (urun is Elektronik elektronik) ? (int?)elektronik.GarantiSuresiAy : null;
 
                 SqlParameter pSkt = new SqlParameter("@skt", SqlDbType.Date)
                 {
-                    Value = (object)urun.SonKullanmaTarihi ?? DBNull.Value
+                    Value = (object)skt ?? DBNull.Value
                 };
                 SqlParameter pGaranti = new SqlParameter("@garanti", SqlDbType.Int)
                 {
-                    Value = (object)urun.GarantiSuresiAy ?? DBNull.Value
+                    Value = (object)garanti ?? DBNull.Value
                 };
 
                 if (_duzenlenecekUrunId.HasValue)

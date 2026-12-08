@@ -26,7 +26,6 @@ namespace MarketSatisStokSistemi.Models
             return new Fiyat(Tutar * (kdvOrani / 100m));
         }
 
-        // Operatör Aşırı Yükleme: İki fiyatı toplama
         public static Fiyat operator +(Fiyat f1, Fiyat f2)
         {
             decimal t1 = f1 != null ? f1.Tutar : 0m;
@@ -34,7 +33,6 @@ namespace MarketSatisStokSistemi.Models
             return new Fiyat(t1 + t2);
         }
 
-        // Operatör Aşırı Yükleme: Fiyattan indirim / tutar çıkarma
         public static Fiyat operator -(Fiyat f1, Fiyat f2)
         {
             decimal t1 = f1 != null ? f1.Tutar : 0m;
@@ -46,7 +44,6 @@ namespace MarketSatisStokSistemi.Models
             return new Fiyat(t1 - t2);
         }
 
-        // Operatör Aşırı Yükleme: Birim fiyatı adet ile çarpma (Fiyat * int ve int * Fiyat)
         public static Fiyat operator *(Fiyat f, int adet)
         {
             if (f == null)
@@ -62,7 +59,21 @@ namespace MarketSatisStokSistemi.Models
             return f * adet;
         }
 
-        // Karşılaştırma Operatörleri
+        public static Fiyat operator *(Fiyat f, decimal oran)
+        {
+            if (f == null)
+                throw new ArgumentNullException(nameof(f));
+            if (oran < 0m)
+                throw new ArgumentException("Çarpan oranı negatif olamaz.");
+
+            return new Fiyat(f.Tutar * oran);
+        }
+
+        public static Fiyat operator *(decimal oran, Fiyat f)
+        {
+            return f * oran;
+        }
+
         public static bool operator ==(Fiyat f1, Fiyat f2)
         {
             if (ReferenceEquals(f1, f2)) return true;

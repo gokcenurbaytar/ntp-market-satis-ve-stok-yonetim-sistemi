@@ -9,6 +9,7 @@ namespace MarketSatisStokSistemi.Forms
     public partial class FrmUrunYonetim : Form
     {
         private readonly VeriTabani _db = new VeriTabani();
+        private bool _filtreYukleniyor;
 
         public FrmUrunYonetim()
         {
@@ -17,30 +18,46 @@ namespace MarketSatisStokSistemi.Forms
 
         private void FrmUrunYonetim_Load(object sender, EventArgs e)
         {
+            KategorileriFiltreyeYukle();
             UrunleriListele();
         }
 
-        private void TxtBarkodAra_KeyDown(object sender, KeyEventArgs e)
+        private void KategorileriFiltreyeYukle()
         {
-            if (e.KeyCode == Keys.Enter)
+            try
             {
-                e.SuppressKeyPress = true;
-                UrunleriListele(txtBarkodAra.Text.Trim());
+                _filtreYukleniyor = true;
+                DataTable dt = _db.ExecuteQuery("SELECT KategoriID, KategoriAdi FROM dbo.Kategoriler ORDER BY KategoriID");
+
+                DataRow tumuSatiri = dt.NewRow();
+                tumuSatiri["KategoriID"] = 0;
+                tumuSatiri["KategoriAdi"] = "Tüm Kategoriler";
+                dt.Rows.InsertAt(tumuSatiri, 0);
+
+                cmbKategoriFiltre.DataSource = dt;
+                cmbKategoriFiltre.DisplayMember = "KategoriAdi";
+                cmbKategoriFiltre.ValueMember = "KategoriID";
+                cmbKategoriFiltre.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Kategoriler yüklenirken hata oluştu:\n" + ex.Message, "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _filtreYukleniyor = false;
             }
         }
 
-        private void BtnAra_Click(object sender, EventArgs e)
+        private int SeciliKategoriIdGetir()
         {
-            UrunleriListele(txtBarkodAra.Text.Trim());
+            if (cmbKategoriFiltre.SelectedValue == null || cmbKategoriFiltre.SelectedValue is DataRowView)
+                return 0;
+
+            return Convert.ToInt32(cmbKategoriFiltre.SelectedValue);
         }
 
-        private void BtnTumu_Click(object sender, EventArgs e)
-        {
-            txtBarkodAra.Clear();
-            UrunleriListele();
-        }
-
-        private void UrunleriListele(string barkodFiltre = "")
+        private void UrunleriListele(string aramaMetni = "", int kategoriId = 0)
         {
             try
             {
@@ -50,27 +67,45 @@ namespace MarketSatisStokSistemi.Forms
                            U.KritikStok AS [Kritik Stok], U.KdvOrani AS [KDV %],
                            U.SonKullanmaTarihi AS [SKT], U.GarantiSuresiAy AS [Garanti (Ay)]
                     FROM dbo.Urunler U
-                    INNER JOIN dbo.Kategoriler K ON U.KategoriID = K.KategoriID";
+                    INNER JOIN dbo.Kategoriler K ON U.KategoriID = K.KategoriID
+                    WHERE (@ara = '' OR U.Barkod LIKE @araLike OR U.UrunAdi LIKE @araLike)
+                      AND (@katId = 0 OR U.KategoriID = @katId)
+                    ORDER BY U.UrunID ASC";
 
-                DataTable dt;
-                if (!string.IsNullOrWhiteSpace(barkodFiltre))
-                {
-                    sql += " WHERE U.Barkod LIKE @barkod ORDER BY U.UrunID";
-                    dt = _db.ExecuteQuery(sql, new SqlParameter("@barkod", "%" + barkodFiltre + "%"));
-                }
-                else
-                {
-                    sql += " ORDER BY U.UrunID";
-                    dt = _db.ExecuteQuery(sql);
-                }
+                DataTable dt = _db.ExecuteQuery(sql,
+                    new SqlParameter("@ara", aramaMetni),
+                    new SqlParameter("@araLike", "%" + aramaMetni + "%"),
+                    new SqlParameter("@katId", kategoriId));
 
                 dgvUrunler.DataSource = dt;
                 lblDurum.Text = $"Toplam Listelenen Ürün: {dt.Rows.Count}";
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ürünler listelenirken hata oluştu:\n" + ex.Message, "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Veritabanı listeleme hatası:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void BtnAra_Click(object sender, EventArgs e)
+        {
+            UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
+        }
+
+        private void CmbKategoriFiltre_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_filtreYukleniyor) return;
+            UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
+        }
+
+        private void BtnTumu_Click(object sender, EventArgs e)
+        {
+            _filtreYukleniyor = true;
+            txtBarkodAra.Clear();
+            if (cmbKategoriFiltre.Items.Count > 0)
+                cmbKategoriFiltre.SelectedIndex = 0;
+            _filtreYukleniyor = false;
+
+            UrunleriListele();
         }
 
         private void BtnEkle_Click(object sender, EventArgs e)
@@ -79,7 +114,7 @@ namespace MarketSatisStokSistemi.Forms
             {
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
-                    UrunleriListele(txtBarkodAra.Text.Trim());
+                    UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
                 }
             }
         }
@@ -88,16 +123,16 @@ namespace MarketSatisStokSistemi.Forms
         {
             if (dgvUrunler.CurrentRow == null)
             {
-                MessageBox.Show("Lütfen güncellemek istediğiniz ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Lütfen güncellenecek ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            int urunId = Convert.ToInt32(dgvUrunler.CurrentRow.Cells["UrunID"].Value);
-            using (FrmUrunForm frm = new FrmUrunForm(urunId))
+            int seciliId = Convert.ToInt32(dgvUrunler.CurrentRow.Cells["UrunID"].Value);
+            using (FrmUrunForm frm = new FrmUrunForm(seciliId))
             {
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
-                    UrunleriListele(txtBarkodAra.Text.Trim());
+                    UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
                 }
             }
         }
@@ -106,54 +141,47 @@ namespace MarketSatisStokSistemi.Forms
         {
             if (dgvUrunler.CurrentRow == null)
             {
-                MessageBox.Show("Lütfen silmek istediğiniz ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Lütfen silinecek ürünü seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            int urunId = Convert.ToInt32(dgvUrunler.CurrentRow.Cells["UrunID"].Value);
+            int seciliId = Convert.ToInt32(dgvUrunler.CurrentRow.Cells["UrunID"].Value);
             string urunAdi = dgvUrunler.CurrentRow.Cells["Ürün Adı"].Value.ToString();
 
             DialogResult onay = MessageBox.Show(
                 $"'{urunAdi}' ürününü silmek istediğinize emin misiniz?",
-                "Silme Onayı",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-            if (onay != DialogResult.Yes) return;
-
-            try
+            if (onay == DialogResult.Yes)
             {
-                _db.ExecuteNonQuery("DELETE FROM dbo.Urunler WHERE UrunID = @id", new SqlParameter("@id", urunId));
-                UrunleriListele(txtBarkodAra.Text.Trim());
-            }
-            catch (SqlException ex) when (ex.Number == 547)
-            {
-                MessageBox.Show(
-                    "Bu ürüne ait geçmiş satış veya stok hareketi bulunduğu için veritabanı bütünlüğü gereği silinemez.",
-                    "Silme Engellendi",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Silme sırasında hata oluştu:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                try
+                {
+                    _db.ExecuteNonQuery("DELETE FROM dbo.Urunler WHERE UrunID = @id", new SqlParameter("@id", seciliId));
+                    UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
+                }
+                catch (SqlException ex) when (ex.Number == 547)
+                {
+                    MessageBox.Show("Bu ürün geçmiş satış veya stok hareketlerinde kullanıldığı için silinemez.", "Kayıt Koruma", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
         }
+
         private void BtnSatisEkrani_Click(object sender, EventArgs e)
         {
             using (FrmSatis frm = new FrmSatis())
             {
                 frm.ShowDialog();
             }
-            UrunleriListele(txtBarkodAra.Text.Trim());
+            UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
         }
+
         private void BtnRaporlar_Click(object sender, EventArgs e)
         {
             using (FrmRaporlar frm = new FrmRaporlar())
             {
                 frm.ShowDialog();
             }
-            UrunleriListele(txtBarkodAra.Text.Trim());
+            UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
         }
 
         private void DgvUrunler_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)

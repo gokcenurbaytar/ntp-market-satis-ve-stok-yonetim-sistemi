@@ -33,6 +33,7 @@ namespace MarketSatisStokSistemi.Forms
             {
                 OzetKartlariYukle();
                 KritikStoklariYukle();
+                EnCokSatanlariYukle();
                 SatislariYukle(false);
                 StokHareketleriniYukle();
             }
@@ -88,6 +89,25 @@ namespace MarketSatisStokSistemi.Forms
             {
                 dgvKritikStok.Columns["UrunID"].Visible = false;
             }
+        }
+
+        private void EnCokSatanlariYukle()
+        {
+            string sql = @"
+                SELECT TOP 15
+                    U.Barkod,
+                    U.UrunAdi AS [Ürün Adı],
+                    K.KategoriAdi AS [Kategori],
+                    SUM(SK.Adet) AS [Toplam Satış Adedi],
+                    SUM(SK.SatirToplam) AS [Toplam Ciro (TL)],
+                    U.StokMiktari AS [Kalan Stok]
+                FROM dbo.SatisKalemleri SK
+                INNER JOIN dbo.Urunler U ON SK.UrunID = U.UrunID
+                INNER JOIN dbo.Kategoriler K ON U.KategoriID = K.KategoriID
+                GROUP BY U.Barkod, U.UrunAdi, K.KategoriAdi, U.StokMiktari
+                ORDER BY SUM(SK.Adet) DESC, SUM(SK.SatirToplam) DESC";
+
+            dgvEnCokSatanlar.DataSource = _db.ExecuteQuery(sql);
         }
 
         private void BtnHizliStokEkle_Click(object sender, EventArgs e)
