@@ -147,5 +147,31 @@ namespace MarketSatisStokSistemi.Forms
             }
             UrunleriListele(txtBarkodAra.Text.Trim());
         }
+        private void BtnRaporlar_Click(object sender, EventArgs e)
+        {
+            using (FrmRaporlar frm = new FrmRaporlar())
+            {
+                frm.ShowDialog();
+            }
+            UrunleriListele(txtBarkodAra.Text.Trim());
+        }
+
+        private void DgvUrunler_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            DataGridViewRow satir = dgvUrunler.Rows[e.RowIndex];
+            if (satir.Cells["Stok"].Value != null && satir.Cells["Kritik Stok"].Value != null)
+            {
+                int stok = Convert.ToInt32(satir.Cells["Stok"].Value);
+                int kritik = Convert.ToInt32(satir.Cells["Kritik Stok"].Value);
+
+                if (stok <= kritik)
+                {
+                    satir.DefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(254, 226, 226);
+                    satir.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(153, 27, 27);
+                }
+            }
+        }
     }
 }

@@ -29,6 +29,7 @@
         
         private void InitializeComponent()
         {
+            this.btnRaporlar = new System.Windows.Forms.Button();
             this.btnSatisEkrani = new System.Windows.Forms.Button();
             this.pnlUst = new System.Windows.Forms.Panel();
             this.btnTumu = new System.Windows.Forms.Button();
@@ -69,12 +70,28 @@
             this.btnSatisEkrani.UseVisualStyleBackColor = false;
             this.btnSatisEkrani.Click += new System.EventHandler(this.BtnSatisEkrani_Click);
             this.pnlUst.Controls.Add(this.btnSatisEkrani);
+            this.pnlUst.Controls.Add(this.btnRaporlar);
             this.pnlUst.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlUst.Location = new System.Drawing.Point(0, 0);
             this.pnlUst.Name = "pnlUst";
             this.pnlUst.Padding = new System.Windows.Forms.Padding(15, 14, 15, 10);
             this.pnlUst.Size = new System.Drawing.Size(1044, 62);
             this.pnlUst.TabIndex = 0;
+            // 
+            // btnRaporlar
+            // 
+            this.btnRaporlar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnRaporlar.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            this.btnRaporlar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRaporlar.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnRaporlar.ForeColor = System.Drawing.Color.White;
+            this.btnRaporlar.Location = new System.Drawing.Point(664, 13);
+            this.btnRaporlar.Name = "btnRaporlar";
+            this.btnRaporlar.Size = new System.Drawing.Size(168, 34);
+            this.btnRaporlar.TabIndex = 5;
+            this.btnRaporlar.Text = "Raporlar && Stok Uyarı";
+            this.btnRaporlar.UseVisualStyleBackColor = false;
+            this.btnRaporlar.Click += new System.EventHandler(this.BtnRaporlar_Click);
             // 
             // lblAra
             // 
@@ -202,6 +219,7 @@
             this.dgvUrunler.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvUrunler.Size = new System.Drawing.Size(1044, 457);
             this.dgvUrunler.TabIndex = 2;
+            this.dgvUrunler.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.DgvUrunler_CellFormatting);
             // 
             // FrmUrunYonetim
             // 
@@ -238,6 +256,7 @@
         private System.Windows.Forms.Label lblDurum;
         private System.Windows.Forms.DataGridView dgvUrunler;
         private System.Windows.Forms.Button btnSatisEkrani;
+        private System.Windows.Forms.Button btnRaporlar;
 
     }
 }
