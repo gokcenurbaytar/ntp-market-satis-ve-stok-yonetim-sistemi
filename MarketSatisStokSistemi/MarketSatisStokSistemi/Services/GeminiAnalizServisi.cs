@@ -34,13 +34,14 @@ namespace MarketSatisStokSistemi.Services
 
         private List<string> UygunModelleriBul(string apiKey)
         {
-            List<string> flashModeller = new List<string>();
+            List<string> oncelikliFlash = new List<string>();
+            List<string> digerFlash = new List<string>();
             List<string> digerModeller = new List<string>();
 
             string listUrl = $"https://generativelanguage.googleapis.com/v1beta/models?key={apiKey.Trim()}";
             HttpWebRequest req = (HttpWebRequest)WebRequest.Create(listUrl);
             req.Method = "GET";
-            req.Timeout = 20000;
+            req.Timeout = 25000;
 
             using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
             using (StreamReader reader = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
@@ -73,8 +74,10 @@ namespace MarketSatisStokSistemi.Services
                         if (kucukAd.Contains("embedding") || kucukAd.Contains("tts") || kucukAd.Contains("image") || kucukAd.Contains("audio"))
                             continue;
 
-                        if (kucukAd.Contains("flash"))
-                            flashModeller.Add(modelName);
+                        if (kucukAd.Contains("flash") && !kucukAd.Contains("latest"))
+                            oncelikliFlash.Add(modelName);
+                        else if (kucukAd.Contains("flash"))
+                            digerFlash.Add(modelName);
                         else
                             digerModeller.Add(modelName);
                     }
@@ -82,14 +85,15 @@ namespace MarketSatisStokSistemi.Services
             }
 
             List<string> siraliModeller = new List<string>();
-            siraliModeller.AddRange(flashModeller);
+            siraliModeller.AddRange(oncelikliFlash);
+            siraliModeller.AddRange(digerFlash);
             siraliModeller.AddRange(digerModeller);
 
             if (siraliModeller.Count == 0)
                 throw new Exception("API anahtarı için kullanılabilir bir Gemini modeli bulunamadı.");
 
-            if (siraliModeller.Count > 5)
-                siraliModeller = siraliModeller.GetRange(0, 5);
+            if (siraliModeller.Count > 6)
+                siraliModeller = siraliModeller.GetRange(0, 6);
 
             return siraliModeller;
         }
@@ -128,7 +132,8 @@ namespace MarketSatisStokSistemi.Services
                     HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
                     request.Method = "POST";
                     request.ContentType = "application/json; charset=utf-8";
-                    request.Timeout = 45000;
+                    request.Timeout = 60000;
+                    request.ReadWriteTimeout = 60000;
                     request.ContentLength = bodyBytes.Length;
 
                     using (Stream reqStream = request.GetRequestStream())
@@ -163,10 +168,14 @@ namespace MarketSatisStokSistemi.Services
 
                     sonHata = $"[{model}] {hataDetay}";
 
-                    // 503 (Sunucu yoğun) veya 429 (Kota) durumunda kısa bekleyip sonraki modele geç
-                    if (durumKodu == 503 || durumKodu == 429 || durumKodu == 404)
+                    // Zaman aşımı (0), sunucu yoğunluğu (5xx), kota (429) veya bulunamadı (404) durumunda sonraki modele geç
+                    if (ex.Status == WebExceptionStatus.Timeout
+                        || durumKodu == 0
+                        || durumKodu == 404
+                        || durumKodu == 429
+                        || durumKodu >= 500)
                     {
-                        Thread.Sleep(800);
+                        Thread.Sleep(500);
                         continue;
                     }
 
@@ -174,7 +183,7 @@ namespace MarketSatisStokSistemi.Services
                 }
             }
 
-            throw new Exception("Tüm uygun Gemini modelleri şu an yoğun veya yanıt vermedi:\n" + sonHata);
+            throw new Exception("Uygun Gemini modelleri şu an yanıt vermedi:\n" + sonHata);
         }
 
         private string JsonMetinKacis(string metin)
