@@ -63,7 +63,7 @@ CREATE TABLE dbo.Satislar (
     OdemeTuru     NVARCHAR(20)      NOT NULL,
     CONSTRAINT PK_Satislar PRIMARY KEY (SatisID),
     CONSTRAINT UQ_Satislar_FisNo UNIQUE (FisNo),
-    CONSTRAINT CK_Satislar_OdemeTuru CHECK (OdemeTuru IN (N'Nakit', N'Kart'))
+    CONSTRAINT CK_Satislar_OdemeTuru CHECK (OdemeTuru IN (N'Nakit', N'Kart', N'Kredi Kartı'))
 );
 GO
 
