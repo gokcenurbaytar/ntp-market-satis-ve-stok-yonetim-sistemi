@@ -18,6 +18,7 @@
         private void InitializeComponent()
         {
             this.pnlUst = new System.Windows.Forms.Panel();
+            this.btnAiSekmeyeGit = new System.Windows.Forms.Button();
             this.btnYenile = new System.Windows.Forms.Button();
             this.lblBaslik = new System.Windows.Forms.Label();
             this.pnlOzetKartlar = new System.Windows.Forms.Panel();
@@ -56,6 +57,13 @@
             this.lblBaslangic = new System.Windows.Forms.Label();
             this.tpStokHareketleri = new System.Windows.Forms.TabPage();
             this.dgvStokHareketleri = new System.Windows.Forms.DataGridView();
+            this.tpYapayZeka = new System.Windows.Forms.TabPage();
+            this.txtAiSonuc = new System.Windows.Forms.TextBox();
+            this.pnlAiUst = new System.Windows.Forms.Panel();
+            this.btnAiRaporKaydet = new System.Windows.Forms.Button();
+            this.btnAiAnalizEt = new System.Windows.Forms.Button();
+            this.txtApiKey = new System.Windows.Forms.TextBox();
+            this.lblApiKey = new System.Windows.Forms.Label();
             this.pnlUst.SuspendLayout();
             this.pnlOzetKartlar.SuspendLayout();
             this.pnlKartSkt.SuspendLayout();
@@ -76,12 +84,15 @@
             this.pnlSatisFiltre.SuspendLayout();
             this.tpStokHareketleri.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStokHareketleri)).BeginInit();
+            this.tpYapayZeka.SuspendLayout();
+            this.pnlAiUst.SuspendLayout();
             this.SuspendLayout();
             // 
             // pnlUst
             // 
             this.pnlUst.BackColor = System.Drawing.Color.FromArgb(27, 54, 93);
             this.pnlUst.Controls.Add(this.lblBaslik);
+            this.pnlUst.Controls.Add(this.btnAiSekmeyeGit);
             this.pnlUst.Controls.Add(this.btnYenile);
             this.pnlUst.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlUst.Location = new System.Drawing.Point(0, 0);
@@ -100,6 +111,21 @@
             this.lblBaslik.TabIndex = 0;
             this.lblBaslik.Text = "Raporlar, Satış Geçmişi ve Stok Uyarıları";
             // 
+            // btnAiSekmeyeGit
+            // 
+            this.btnAiSekmeyeGit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAiSekmeyeGit.BackColor = System.Drawing.Color.FromArgb(109, 40, 217);
+            this.btnAiSekmeyeGit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAiSekmeyeGit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnAiSekmeyeGit.ForeColor = System.Drawing.Color.White;
+            this.btnAiSekmeyeGit.Location = new System.Drawing.Point(715, 14);
+            this.btnAiSekmeyeGit.Name = "btnAiSekmeyeGit";
+            this.btnAiSekmeyeGit.Size = new System.Drawing.Size(190, 34);
+            this.btnAiSekmeyeGit.TabIndex = 1;
+            this.btnAiSekmeyeGit.Text = "Yapay Zeka (AI) Analizi";
+            this.btnAiSekmeyeGit.UseVisualStyleBackColor = false;
+            this.btnAiSekmeyeGit.Click += new System.EventHandler(this.BtnAiSekmeyeGit_Click);
+            // 
             // btnYenile
             // 
             this.btnYenile.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
@@ -110,7 +136,7 @@
             this.btnYenile.Location = new System.Drawing.Point(915, 14);
             this.btnYenile.Name = "btnYenile";
             this.btnYenile.Size = new System.Drawing.Size(145, 34);
-            this.btnYenile.TabIndex = 1;
+            this.btnYenile.TabIndex = 2;
             this.btnYenile.Text = "Verileri Yenile";
             this.btnYenile.UseVisualStyleBackColor = false;
             this.btnYenile.Click += new System.EventHandler(this.BtnYenile_Click);
@@ -266,6 +292,7 @@
             this.tabRaporlar.Controls.Add(this.tpEnCokSatanlar);
             this.tabRaporlar.Controls.Add(this.tpSatisGecmisi);
             this.tabRaporlar.Controls.Add(this.tpStokHareketleri);
+            this.tabRaporlar.Controls.Add(this.tpYapayZeka);
             this.tabRaporlar.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabRaporlar.Location = new System.Drawing.Point(0, 146);
             this.tabRaporlar.Name = "tabRaporlar";
@@ -556,6 +583,92 @@
             this.dgvStokHareketleri.Size = new System.Drawing.Size(1066, 468);
             this.dgvStokHareketleri.TabIndex = 0;
             // 
+            // tpYapayZeka
+            // 
+            this.tpYapayZeka.BackColor = System.Drawing.Color.White;
+            this.tpYapayZeka.Controls.Add(this.txtAiSonuc);
+            this.tpYapayZeka.Controls.Add(this.pnlAiUst);
+            this.tpYapayZeka.Location = new System.Drawing.Point(4, 26);
+            this.tpYapayZeka.Name = "tpYapayZeka";
+            this.tpYapayZeka.Padding = new System.Windows.Forms.Padding(3);
+            this.tpYapayZeka.Size = new System.Drawing.Size(1072, 474);
+            this.tpYapayZeka.TabIndex = 4;
+            this.tpYapayZeka.Text = "Yapay Zeka Analizi (Gemini)";
+            // 
+            // pnlAiUst
+            // 
+            this.pnlAiUst.BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            this.pnlAiUst.Controls.Add(this.lblApiKey);
+            this.pnlAiUst.Controls.Add(this.txtApiKey);
+            this.pnlAiUst.Controls.Add(this.btnAiAnalizEt);
+            this.pnlAiUst.Controls.Add(this.btnAiRaporKaydet);
+            this.pnlAiUst.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlAiUst.Location = new System.Drawing.Point(3, 3);
+            this.pnlAiUst.Name = "pnlAiUst";
+            this.pnlAiUst.Size = new System.Drawing.Size(1066, 56);
+            this.pnlAiUst.TabIndex = 0;
+            // 
+            // lblApiKey
+            // 
+            this.lblApiKey.AutoSize = true;
+            this.lblApiKey.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblApiKey.Location = new System.Drawing.Point(14, 19);
+            this.lblApiKey.Name = "lblApiKey";
+            this.lblApiKey.Size = new System.Drawing.Size(134, 17);
+            this.lblApiKey.TabIndex = 0;
+            this.lblApiKey.Text = "Gemini API Anahtarı:";
+            // 
+            // txtApiKey
+            // 
+            this.txtApiKey.Location = new System.Drawing.Point(155, 16);
+            this.txtApiKey.Name = "txtApiKey";
+            this.txtApiKey.PasswordChar = '*';
+            this.txtApiKey.Size = new System.Drawing.Size(280, 24);
+            this.txtApiKey.TabIndex = 1;
+            // 
+            // btnAiAnalizEt
+            // 
+            this.btnAiAnalizEt.BackColor = System.Drawing.Color.FromArgb(109, 40, 217);
+            this.btnAiAnalizEt.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAiAnalizEt.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnAiAnalizEt.ForeColor = System.Drawing.Color.White;
+            this.btnAiAnalizEt.Location = new System.Drawing.Point(448, 12);
+            this.btnAiAnalizEt.Name = "btnAiAnalizEt";
+            this.btnAiAnalizEt.Size = new System.Drawing.Size(235, 32);
+            this.btnAiAnalizEt.TabIndex = 2;
+            this.btnAiAnalizEt.Text = "Yapay Zeka ile Analiz Et";
+            this.btnAiAnalizEt.UseVisualStyleBackColor = false;
+            this.btnAiAnalizEt.Click += new System.EventHandler(this.BtnAiAnalizEt_Click);
+            // 
+            // btnAiRaporKaydet
+            // 
+            this.btnAiRaporKaydet.BackColor = System.Drawing.Color.FromArgb(15, 118, 110);
+            this.btnAiRaporKaydet.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAiRaporKaydet.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnAiRaporKaydet.ForeColor = System.Drawing.Color.White;
+            this.btnAiRaporKaydet.Location = new System.Drawing.Point(695, 12);
+            this.btnAiRaporKaydet.Name = "btnAiRaporKaydet";
+            this.btnAiRaporKaydet.Size = new System.Drawing.Size(175, 32);
+            this.btnAiRaporKaydet.TabIndex = 3;
+            this.btnAiRaporKaydet.Text = "Analizi Kaydet (.txt)";
+            this.btnAiRaporKaydet.UseVisualStyleBackColor = false;
+            this.btnAiRaporKaydet.Click += new System.EventHandler(this.BtnAiRaporKaydet_Click);
+            // 
+            // txtAiSonuc
+            // 
+            this.txtAiSonuc.BackColor = System.Drawing.Color.White;
+            this.txtAiSonuc.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.txtAiSonuc.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtAiSonuc.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.txtAiSonuc.Location = new System.Drawing.Point(3, 59);
+            this.txtAiSonuc.Multiline = true;
+            this.txtAiSonuc.Name = "txtAiSonuc";
+            this.txtAiSonuc.ReadOnly = true;
+            this.txtAiSonuc.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.txtAiSonuc.Size = new System.Drawing.Size(1066, 412);
+            this.txtAiSonuc.TabIndex = 1;
+            this.txtAiSonuc.Text = "Gemini API anahtarınızı girip 'Yapay Zeka ile Analiz Et' butonuna bastığınızda kritik stoklar, yaklaşan SKT'ler ve en çok satan ürün verileri yapay zeka tarafından yorumlanacaktır.";
+            // 
             // FrmRaporlar
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -597,6 +710,10 @@
             this.pnlSatisFiltre.PerformLayout();
             this.tpStokHareketleri.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvStokHareketleri)).EndInit();
+            this.tpYapayZeka.ResumeLayout(false);
+            this.tpYapayZeka.PerformLayout();
+            this.pnlAiUst.ResumeLayout(false);
+            this.pnlAiUst.PerformLayout();
             this.ResumeLayout(false);
         }
 
@@ -604,6 +721,7 @@
 
         private System.Windows.Forms.Panel pnlUst;
         private System.Windows.Forms.Label lblBaslik;
+        private System.Windows.Forms.Button btnAiSekmeyeGit;
         private System.Windows.Forms.Button btnYenile;
         private System.Windows.Forms.Panel pnlOzetKartlar;
         private System.Windows.Forms.Panel pnlKartCiro;
@@ -641,5 +759,12 @@
         private System.Windows.Forms.DataGridView dgvSatislar;
         private System.Windows.Forms.TabPage tpStokHareketleri;
         private System.Windows.Forms.DataGridView dgvStokHareketleri;
+        private System.Windows.Forms.TabPage tpYapayZeka;
+        private System.Windows.Forms.Panel pnlAiUst;
+        private System.Windows.Forms.Label lblApiKey;
+        private System.Windows.Forms.TextBox txtApiKey;
+        private System.Windows.Forms.Button btnAiAnalizEt;
+        private System.Windows.Forms.Button btnAiRaporKaydet;
+        private System.Windows.Forms.TextBox txtAiSonuc;
     }
 }

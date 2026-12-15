@@ -1,14 +1,19 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using MarketSatisStokSistemi.Data;
+using MarketSatisStokSistemi.Services;
 
 namespace MarketSatisStokSistemi.Forms
 {
     public partial class FrmRaporlar : Form
     {
         private readonly VeriTabani _db = new VeriTabani();
+        private readonly GeminiAnalizServisi _aiServis = new GeminiAnalizServisi();
 
         public FrmRaporlar()
         {
@@ -19,12 +24,18 @@ namespace MarketSatisStokSistemi.Forms
         {
             dtpBaslangic.Value = DateTime.Today.AddDays(-7);
             dtpBitis.Value = DateTime.Today;
+            txtApiKey.Text = _aiServis.KayitliApiAnahtariniGetir();
             TumVerileriYenile();
         }
 
         private void BtnYenile_Click(object sender, EventArgs e)
         {
             TumVerileriYenile();
+        }
+
+        private void BtnAiSekmeyeGit_Click(object sender, EventArgs e)
+        {
+            tabRaporlar.SelectedTab = tpYapayZeka;
         }
 
         private void TumVerileriYenile()
@@ -222,6 +233,101 @@ namespace MarketSatisStokSistemi.Forms
                 ORDER BY SH.HareketTarihi DESC";
 
             dgvStokHareketleri.DataSource = _db.ExecuteQuery(sql);
+        }
+
+        private string MarketVeriOzetiHazirla()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine($"Rapor Tarihi: {DateTime.Now:dd.MM.yyyy HH:mm}");
+            sb.AppendLine($"Bugünkü Toplam Ciro: {lblKartCiroDeger.Text}");
+            sb.AppendLine($"Toplam Satış Fişi Sayısı: {lblKartSatisDeger.Text}");
+            sb.AppendLine($"Kritik Stoktaki Ürün Sayısı: {lblKartKritikDeger.Text}");
+            sb.AppendLine($"SKT Yaklaşan / Geçen Ürün Sayısı: {lblKartSktDeger.Text}");
+            sb.AppendLine();
+
+            sb.AppendLine("[KRİTİK STOK VE SKT UYARI LİSTESİ]");
+            if (dgvKritikStok.DataSource is DataTable dtKritik && dtKritik.Rows.Count > 0)
+            {
+                foreach (DataRow r in dtKritik.Rows)
+                {
+                    string sktBilgi = r["SKT"] != DBNull.Value
+                        ? Convert.ToDateTime(r["SKT"]).ToString("dd.MM.yyyy")
+                        : "Yok";
+                    sb.AppendLine($"- {r["Ürün Adı"]} ({r["Kategori"]}) | Mevcut Stok: {r["Mevcut Stok"]} | Kritik Sınır: {r["Kritik Sınır"]} | SKT: {sktBilgi} | Durum: {r["Uyarı Durumu"]}");
+                }
+            }
+            else
+            {
+                sb.AppendLine("- Kritik stok veya SKT uyarısı bulunan ürün yok.");
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("[EN ÇOK SATAN ÜRÜNLER]");
+            if (dgvEnCokSatanlar.DataSource is DataTable dtCokSatan && dtCokSatan.Rows.Count > 0)
+            {
+                foreach (DataRow r in dtCokSatan.Rows)
+                {
+                    sb.AppendLine($"- {r["Ürün Adı"]} ({r["Kategori"]}) | Satış Adedi: {r["Toplam Satış Adedi"]} | Ciro: {r["Toplam Ciro (TL)"]} TL | Kalan Stok: {r["Kalan Stok"]}");
+                }
+            }
+            else
+            {
+                sb.AppendLine("- Henüz satış kaydı bulunmuyor.");
+            }
+
+            return sb.ToString();
+        }
+
+        private async void BtnAiAnalizEt_Click(object sender, EventArgs e)
+        {
+            string apiKey = txtApiKey.Text.Trim();
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                MessageBox.Show("Lütfen üst kutuya Gemini API anahtarınızı yapıştırın.", "API Anahtarı Gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtApiKey.Focus();
+                return;
+            }
+
+            try
+            {
+                btnAiAnalizEt.Enabled = false;
+                btnAiAnalizEt.Text = "Analiz Ediliyor...";
+                txtAiSonuc.Text = "Veritabanı kayıtları derleniyor ve Gemini 2.5 Flash modelinden stok/satış yorumu alınıyor, lütfen bekleyin...";
+
+                _aiServis.ApiAnahtariniKaydet(apiKey);
+                string veriOzeti = MarketVeriOzetiHazirla();
+
+                string sonuc = await Task.Run(() => _aiServis.PazarVeStokAnaliziYap(apiKey, veriOzeti));
+                txtAiSonuc.Text = sonuc;
+            }
+            catch (Exception ex)
+            {
+                txtAiSonuc.Text = "Analiz sırasında hata oluştu:\r\n" + ex.Message;
+                MessageBox.Show(ex.Message, "Yapay Zeka Analiz Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnAiAnalizEt.Enabled = true;
+                btnAiAnalizEt.Text = "Yapay Zeka ile Analiz Et";
+            }
+        }
+
+        private void BtnAiRaporKaydet_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtAiSonuc.Text))
+                return;
+
+            using (SaveFileDialog sfd = new SaveFileDialog())
+            {
+                sfd.Filter = "Metin Dosyası (*.txt)|*.txt";
+                sfd.FileName = $"AI_Stok_Satis_Analizi_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
+
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    File.WriteAllText(sfd.FileName, txtAiSonuc.Text, Encoding.UTF8);
+                    MessageBox.Show("Yapay zeka analiz raporu kaydedildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
         }
     }
 }
