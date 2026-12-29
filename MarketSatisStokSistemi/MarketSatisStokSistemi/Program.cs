@@ -32,8 +32,9 @@ namespace MarketSatisStokSistemi
                     bool cikisYapildi = false;
                     using (FrmUrunYonetim anaForm = new FrmUrunYonetim())
                     {
-                        anaForm.Text = $"{anaForm.Text} — Kullanıcı: {aktifKullanici.AdSoyad} ({aktifKullanici.Rol})";
-                        KullaniciCubuguEkle(anaForm, aktifKullanici, () =>
+                        string rolGorunen = RolGorunenAdi(aktifKullanici.Rol);
+                        anaForm.Text = $"{anaForm.Text} — Kullanıcı: {aktifKullanici.AdSoyad} ({rolGorunen})";
+                        KullaniciCubuguVeYetkiEkle(anaForm, aktifKullanici, kullaniciServisi, () =>
                         {
                             cikisYapildi = true;
                             anaForm.Close();
@@ -48,7 +49,19 @@ namespace MarketSatisStokSistemi
             }
         }
 
-        private static void KullaniciCubuguEkle(Form anaForm, Kullanici kullanici, Action cikisIstegi)
+        private static string RolGorunenAdi(string rol)
+        {
+            if (string.Equals(rol, "Yonetici", StringComparison.OrdinalIgnoreCase)) return "Yönetici";
+            if (string.Equals(rol, "Kasiyer", StringComparison.OrdinalIgnoreCase)) return "Kasiyer";
+            if (string.Equals(rol, "Depo", StringComparison.OrdinalIgnoreCase)) return "Depo";
+            return rol ?? "Bilinmeyen";
+        }
+
+        private static void KullaniciCubuguVeYetkiEkle(
+            Form anaForm,
+            Kullanici kullanici,
+            KullaniciServisi kullaniciServisi,
+            Action cikisIstegi)
         {
             anaForm.Load += (s, e) =>
             {
@@ -73,17 +86,20 @@ namespace MarketSatisStokSistemi
                     }
                 }
 
+                string yetkiOzeti = RolYetkileriniUygula(anaForm, kullanici.Rol);
+                string rolGorunen = RolGorunenAdi(kullanici.Rol);
+                bool yoneticiMi = string.Equals(kullanici.Rol, "Yonetici", StringComparison.OrdinalIgnoreCase);
+
                 Panel pnlBar = new Panel
                 {
                     Dock = DockStyle.Top,
                     Height = barYukseklik,
-                    BackColor = Color.FromArgb(24, 43, 73),
-                    Padding = new Padding(12, 5, 12, 5)
+                    BackColor = Color.FromArgb(24, 43, 73)
                 };
 
                 Label lblAktif = new Label
                 {
-                    Text = $"Aktif Kullanıcı: {kullanici.AdSoyad} ({kullanici.Rol})",
+                    Text = $"Aktif Kullanıcı: {kullanici.AdSoyad} ({rolGorunen})  |  Yetki: {yetkiOzeti}",
                     ForeColor = Color.White,
                     Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                     AutoSize = true,
@@ -91,11 +107,22 @@ namespace MarketSatisStokSistemi
                     Top = 10
                 };
 
+                FlowLayoutPanel pnlSagButonlar = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Right,
+                    FlowDirection = FlowDirection.RightToLeft,
+                    AutoSize = true,
+                    WrapContents = false,
+                    Padding = new Padding(0, 5, 10, 5),
+                    BackColor = Color.Transparent
+                };
+
                 Button btnCikis = new Button
                 {
                     Text = "Çıkış Yap",
-                    Dock = DockStyle.Right,
-                    Width = 110,
+                    Width = 105,
+                    Height = 30,
+                    Margin = new Padding(6, 0, 0, 0),
                     BackColor = Color.FromArgb(220, 53, 69),
                     ForeColor = Color.White,
                     FlatStyle = FlatStyle.Flat,
@@ -115,12 +142,99 @@ namespace MarketSatisStokSistemi
                         cikisIstegi();
                 };
 
+                pnlSagButonlar.Controls.Add(btnCikis);
+
+                if (yoneticiMi)
+                {
+                    Button btnKullaniciYonetim = new Button
+                    {
+                        Text = "Kullanıcı Yönetimi",
+                        Width = 155,
+                        Height = 30,
+                        Margin = new Padding(0, 0, 6, 0),
+                        BackColor = Color.FromArgb(13, 110, 253),
+                        ForeColor = Color.White,
+                        FlatStyle = FlatStyle.Flat,
+                        Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                        Cursor = Cursors.Hand
+                    };
+                    btnKullaniciYonetim.FlatAppearance.BorderSize = 0;
+                    btnKullaniciYonetim.Click += (ks, ke) =>
+                    {
+                        using (FrmKullaniciYonetim frm = new FrmKullaniciYonetim(kullaniciServisi))
+                        {
+                            frm.ShowDialog(anaForm);
+                        }
+                    };
+
+                    pnlSagButonlar.Controls.Add(btnKullaniciYonetim);
+                }
+
                 pnlBar.Controls.Add(lblAktif);
-                pnlBar.Controls.Add(btnCikis);
+                pnlBar.Controls.Add(pnlSagButonlar);
                 anaForm.Controls.Add(pnlBar);
                 pnlBar.SendToBack();
                 anaForm.ResumeLayout(true);
             };
+        }
+
+        private static string RolYetkileriniUygula(Form anaForm, string rol)
+        {
+            bool satisIzni = false;
+            bool raporIzni = false;
+            bool urunDuzenleIzni = false;
+            string yetkiOzeti = "Yalnızca Görüntüleme";
+
+            if (string.Equals(rol, "Yonetici", StringComparison.OrdinalIgnoreCase))
+            {
+                satisIzni = true;
+                raporIzni = true;
+                urunDuzenleIzni = true;
+                yetkiOzeti = "Tüm Modüller Açık";
+            }
+            else if (string.Equals(rol, "Kasiyer", StringComparison.OrdinalIgnoreCase))
+            {
+                satisIzni = true;
+                raporIzni = false;
+                urunDuzenleIzni = false;
+                yetkiOzeti = "Satış / Kasa ve Ürün Listeleme";
+            }
+            else if (string.Equals(rol, "Depo", StringComparison.OrdinalIgnoreCase))
+            {
+                satisIzni = false;
+                raporIzni = true;
+                urunDuzenleIzni = true;
+                yetkiOzeti = "Ürün Yönetimi ve Raporlar";
+            }
+
+            ButonYetkisiAyarla(anaForm, "btnSatisEkrani", satisIzni);
+            ButonYetkisiAyarla(anaForm, "btnRaporlar", raporIzni);
+            ButonYetkisiAyarla(anaForm, "btnEkle", urunDuzenleIzni);
+            ButonYetkisiAyarla(anaForm, "btnGuncelle", urunDuzenleIzni);
+            ButonYetkisiAyarla(anaForm, "btnSil", urunDuzenleIzni);
+
+            return yetkiOzeti;
+        }
+
+        private static void ButonYetkisiAyarla(Form form, string kontrolAdi, bool izinli)
+        {
+            Control[] bulunan = form.Controls.Find(kontrolAdi, true);
+            if (bulunan.Length == 0) return;
+
+            Button btn = bulunan[0] as Button;
+            if (btn == null) return;
+
+            btn.Enabled = izinli;
+            if (izinli)
+            {
+                btn.Cursor = Cursors.Hand;
+            }
+            else
+            {
+                btn.BackColor = Color.FromArgb(148, 163, 184);
+                btn.ForeColor = Color.FromArgb(241, 245, 249);
+                btn.Cursor = Cursors.No;
+            }
         }
     }
 }

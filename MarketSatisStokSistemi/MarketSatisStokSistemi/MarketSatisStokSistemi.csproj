@@ -84,6 +84,9 @@
     <Compile Include="Forms\FrmKameraBarkod.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\FrmKullaniciYonetim.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\FrmRaporlar.cs">
       <SubType>Form</SubType>
     </Compile>
