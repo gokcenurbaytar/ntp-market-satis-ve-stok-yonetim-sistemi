@@ -78,6 +78,9 @@
     <Compile Include="Forms\FrmFisOnizleme.Designer.cs">
       <DependentUpon>FrmFisOnizleme.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\FrmGiris.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\FrmKameraBarkod.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -108,6 +111,7 @@
     <Compile Include="Models\Elektronik.cs" />
     <Compile Include="Models\Fiyat.cs" />
     <Compile Include="Models\Gida.cs" />
+    <Compile Include="Models\Kullanici.cs" />
     <Compile Include="Models\Sepet.cs" />
     <Compile Include="Models\SepetKalemi.cs" />
     <Compile Include="Models\Temizlik.cs" />
@@ -115,6 +119,8 @@
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\GeminiAnalizServisi.cs" />
+    <Compile Include="Services\KullaniciServisi.cs" />
+    <Compile Include="Services\WebAuthnGirisServisi.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
