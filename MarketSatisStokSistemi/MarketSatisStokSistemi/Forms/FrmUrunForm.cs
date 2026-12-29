@@ -21,6 +21,7 @@ namespace MarketSatisStokSistemi.Forms
             InitializeComponent();
             _duzenlenecekUrunId = urunId;
             Text = _duzenlenecekUrunId.HasValue ? "Ürün Güncelle" : "Yeni Ürün Ekle";
+            MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
         }
 
         private void FrmUrunForm_Load(object sender, EventArgs e)

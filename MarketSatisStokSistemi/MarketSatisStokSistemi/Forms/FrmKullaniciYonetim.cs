@@ -41,6 +41,7 @@ namespace MarketSatisStokSistemi.Forms
             _kullaniciServisi = kullaniciServisi ?? new KullaniciServisi();
             ArayuzuOlustur();
             this.Load += FrmKullaniciYonetim_Load;
+            MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
         }
 
         private void FrmKullaniciYonetim_Load(object sender, EventArgs e)

@@ -19,6 +19,7 @@ namespace MarketSatisStokSistemi.Forms
         public FrmSatis()
         {
             InitializeComponent();
+            MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
         }
 
         private void FrmSatis_Load(object sender, EventArgs e)

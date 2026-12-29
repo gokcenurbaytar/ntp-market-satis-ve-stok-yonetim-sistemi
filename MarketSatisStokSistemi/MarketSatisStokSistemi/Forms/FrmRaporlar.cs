@@ -18,6 +18,7 @@ namespace MarketSatisStokSistemi.Forms
         public FrmRaporlar()
         {
             InitializeComponent();
+            MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
         }
 
         private void FrmRaporlar_Load(object sender, EventArgs e)

@@ -353,7 +353,7 @@
             this.lblPolimorfikBaslik.Name = "lblPolimorfikBaslik";
             this.lblPolimorfikBaslik.Size = new System.Drawing.Size(374, 15);
             this.lblPolimorfikBaslik.TabIndex = 0;
-            this.lblPolimorfikBaslik.Text = "Polimorfik Ürün Bilgileri (Gida / Temizlik / Elektronik — BilgiYaz()):";
+            this.lblPolimorfikBaslik.Text = "Ürün Bilgileri (Gida / Temizlik / Elektronik — BilgiYaz()):";
             // 
             // lstPolimorfikBilgi
             // 

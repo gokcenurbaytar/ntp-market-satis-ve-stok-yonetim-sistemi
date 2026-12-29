@@ -43,6 +43,7 @@ namespace MarketSatisStokSistemi.Forms
             ArayuzuOlustur();
             this.Load += FrmGiris_Load;
             this.FormClosing += FrmGiris_FormClosing;
+            MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
         }
 
         private void FrmGiris_Load(object sender, EventArgs e)

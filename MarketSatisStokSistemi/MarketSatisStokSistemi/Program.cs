@@ -65,8 +65,9 @@ namespace MarketSatisStokSistemi
         {
             anaForm.Load += (s, e) =>
             {
-                const int barYukseklik = 40;
+                const int barYukseklik = 50; 
                 anaForm.SuspendLayout();
+               
 
                 foreach (Control c in anaForm.Controls)
                 {
@@ -175,6 +176,7 @@ namespace MarketSatisStokSistemi
                 anaForm.Controls.Add(pnlBar);
                 pnlBar.SendToBack();
                 anaForm.ResumeLayout(true);
+                TemaYoneticisi.Uygula(anaForm);
             };
         }
 
