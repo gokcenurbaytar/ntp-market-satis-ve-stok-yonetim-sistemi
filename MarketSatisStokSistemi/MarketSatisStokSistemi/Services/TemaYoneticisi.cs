@@ -8,21 +8,21 @@ namespace MarketSatisStokSistemi.Services
 {
     public static class TemaYoneticisi
     {
-        // Yeşil market yüzeyleri, kart görünümlü satırlar, işleve göre renkli tuşlar
-        public static readonly Color AnaYesil = Color.FromArgb(20, 83, 45);          // Üst bar, yazı vurgusu
-        public static readonly Color TabloBaslik = Color.FromArgb(22, 101, 52);      // Tablo başlığı
-        public static readonly Color CanliYesil = Color.FromArgb(21, 128, 61);       // Ana işlem butonları
-        public static readonly Color SeritAcik = Color.FromArgb(220, 238, 227);      // Filtre ve alt şerit
-        public static readonly Color KenarGri = Color.FromArgb(74, 124, 96);
-        public static readonly Color ArkaPlan = Color.FromArgb(232, 240, 235);
+        // Antrasit menü, beyaz çalışma alanı, turuncu satış vurgusu, kart görünümlü satırlar, işleve göre renkli tuşlar
+        public static readonly Color AnaYesil = Color.FromArgb(37, 43, 51);          // Üst bar, yazı vurgusu
+        public static readonly Color TabloBaslik = Color.FromArgb(233, 236, 239);      // Tablo başlığı
+        public static readonly Color CanliYesil = Color.FromArgb(37, 43, 51);       // Ana işlem butonları
+        public static readonly Color SeritAcik = Color.FromArgb(255, 255, 255);      // Filtre ve alt şerit
+        public static readonly Color KenarGri = Color.FromArgb(156, 163, 175);
+        public static readonly Color ArkaPlan = Color.FromArgb(242, 243, 245);
         public static readonly Color KartBeyaz = Color.White;
         public static readonly Color KoyuYazi = Color.FromArgb(30, 41, 59);
         public static readonly Color SatirAlternatif = Color.FromArgb(255, 255, 255);
-        public static readonly Color SeciliSatirBg = Color.FromArgb(187, 237, 208);
-        public static readonly Color SeciliSatirYazi = Color.FromArgb(6, 78, 59);
-        public static readonly Color IzgaraCizgi = Color.FromArgb(229, 233, 231);
+        public static readonly Color SeciliSatirBg = Color.FromArgb(255, 234, 213);
+        public static readonly Color SeciliSatirYazi = Color.FromArgb(124, 45, 18);
+        public static readonly Color IzgaraCizgi = Color.FromArgb(229, 231, 235);
 
-        public static readonly Color TuruncuVurgu = Color.FromArgb(194, 65, 12);      // Kampanya / uyarı
+        public static readonly Color TuruncuVurgu = Color.FromArgb(234, 88, 12);      // Kampanya / uyarı
         public static readonly Color KirmiziTehlike = Color.FromArgb(220, 38, 38);   // Sil / çıkış / iptal
         public static readonly Color MaviBilgi = Color.FromArgb(15, 118, 110);       // Bilgi (yeşile yakın teal)
 
@@ -41,9 +41,8 @@ namespace MarketSatisStokSistemi.Services
             form.BackColor = ArkaPlan;
             form.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
             KontrolleriStillendir(form.Controls);
-            AltSeritHazirla(form);
             form.ResumeLayout(true);
-            Dolgunlastir(form);
+            AnaEkranDuzeni(form);
             form.Invalidate(true);
 
             // Uygula çağrıldıktan sonra eklenen kontroller de temayı alsın
@@ -54,8 +53,9 @@ namespace MarketSatisStokSistemi.Services
         private static void SonGecis(object sender, EventArgs e)
         {
             KontrolleriStillendir(((Form)sender).Controls);
-            Dolgunlastir((Form)sender);
+            AnaEkranDuzeni((Form)sender);
             SatisPenceresiniGenislet((Form)sender);
+            UrunFormunuDuzenle((Form)sender);
         }
 
         private static void KontrolleriStillendir(Control.ControlCollection kontroller)
@@ -165,40 +165,6 @@ namespace MarketSatisStokSistemi.Services
             }
         }
 
-        // Ana ürün ekranının alt işlem çubuğu (butonlar panelde de formda da olsa çalışır)
-        private static void AltSeritHazirla(Form form)
-        {
-            Control ekle = KontrolBul(form, "btnEkle");
-            if (ekle == null || KontrolBul(form, "btnSatisEkrani") == null) return;
-
-            foreach (string ad in new[] { "btnEkle", "btnGuncelle", "btnSil" })
-                Buyut(form, ad, 36);
-
-            Control kap = ekle.Parent;
-            bool formUzerinde = kap == form;
-
-            if (formUzerinde)
-            {
-                form.Paint -= AltSeritCiz;
-                form.Paint += AltSeritCiz;
-                form.Resize -= YenidenCiz;
-                form.Resize += YenidenCiz;
-            }
-            else
-            {
-                kap.BackColor = SeritAcik;
-            }
-
-            foreach (Control c in kap.Controls)
-            {
-                if (c is Label && (!formUzerinde || c.Top >= ekle.Top - 12))
-                {
-                    c.BackColor = Color.Transparent;
-                    c.ForeColor = KoyuYazi;
-                    c.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
-                }
-            }
-        }
 
         private static Control KontrolBul(Form form, string ad)
         {
@@ -206,23 +172,7 @@ namespace MarketSatisStokSistemi.Services
             return bulunan.Length > 0 ? bulunan[0] : null;
         }
 
-        private static void AltSeritCiz(object sender, PaintEventArgs e)
-        {
-            Form form = (Form)sender;
-            Control ekle = KontrolBul(form, "btnEkle");
-            if (ekle == null) return;
 
-            int ust = ekle.Top - 12;
-            using (SolidBrush firca = new SolidBrush(SeritAcik))
-            {
-                e.Graphics.FillRectangle(firca, 0, ust, form.ClientSize.Width, form.ClientSize.Height - ust);
-            }
-        }
-
-        private static void YenidenCiz(object sender, EventArgs e)
-        {
-            ((Form)sender).Invalidate(true);
-        }
 
         public static void GridStillendir(DataGridView dgv)
         {
@@ -245,9 +195,9 @@ namespace MarketSatisStokSistemi.Services
 
             DataGridViewCellStyle baslik = dgv.ColumnHeadersDefaultCellStyle;
             baslik.BackColor = TabloBaslik;
-            baslik.ForeColor = Color.White;
+            baslik.ForeColor = KoyuYazi;
             baslik.SelectionBackColor = TabloBaslik;   // Mavi kalan "UrunID" başlığını düzeltir
-            baslik.SelectionForeColor = Color.White;
+            baslik.SelectionForeColor = KoyuYazi;
             baslik.Font = BaslikFontu;
             baslik.WrapMode = DataGridViewTriState.False;
             baslik.Padding = new Padding(8, 0, 8, 0);
@@ -259,7 +209,7 @@ namespace MarketSatisStokSistemi.Services
                 satir.Height = SatirYuksekligi;
 
             // Satır/hücre bazlı kritik stok ve SKT renkleri bu varsayılanları ezmeye devam eder
-            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10f, FontStyle.Regular);
             dgv.DefaultCellStyle.ForeColor = KoyuYazi;
             dgv.DefaultCellStyle.BackColor = KartBeyaz;
             dgv.DefaultCellStyle.SelectionBackColor = SeciliSatirBg;
@@ -346,130 +296,17 @@ namespace MarketSatisStokSistemi.Services
                 sutun.MinimumWidth = Math.Max(sutun.MinimumWidth, baslikGenisligi);
 
                 sutun.FillWeight = agirlik;
+                // Yalnızca ad ve tutar sütunları kalın
+                bool vurgulu = ad == "urunadi" || ad == "ürünadi" || ad == "adsoyad" || ad.StartsWith("fiyat") || ad == "toplam";
+                sutun.DefaultCellStyle.Font = vurgulu ? new Font("Segoe UI", 10f, FontStyle.Bold) : null;
                 sutun.DefaultCellStyle.Alignment = hiza;
                 sutun.HeaderCell.Style.Alignment = hiza;
             }
         }
 
-        private static void Dolgunlastir(Form form)
-        {
-            KullaniciCubugunuBuyut(form);
-            YonetimButonunuTasi(form);
-            FiltreSeridiniBuyut(form);
-        }
 
-        private static void KullaniciCubugunuBuyut(Form form)
-        {
-            foreach (Control bar in form.Controls)
-            {
-                if (!(bar is Panel) || bar.Dock != DockStyle.Top) continue;
 
-                foreach (Control c in bar.Controls)
-                {
-                    if (!(c is FlowLayoutPanel akis) || akis.Dock != DockStyle.Right) continue;
 
-                    akis.Padding = new Padding(0, Math.Max(0, (bar.Height - 34) / 2), 16, 0);
-                    foreach (Control buton in akis.Controls)
-                    {
-                        buton.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-                        buton.MinimumSize = new Size(buton.Text.Length > 12 ? 170 : 115, 34);
-                    }
-
-                    foreach (Control yazi in bar.Controls)
-                    {
-                        if (!(yazi is Label)) continue;
-                        yazi.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
-                        yazi.Location = new Point(13, (bar.Height - yazi.PreferredSize.Height) / 2);
-                    }
-                }
-            }
-        }
-
-        // "Kullanıcı Yönetimi" butonunu üst çubuktan alt şeridin sağına taşır (tıklama olayı korunur)
-        private static void YonetimButonunuTasi(Form form)
-        {
-            Control ekle = KontrolBul(form, "btnEkle");
-            if (ekle == null) return;
-
-            Control buton = null;
-            foreach (Control bar in form.Controls)
-            {
-                if (!(bar is Panel) || bar.Dock != DockStyle.Top) continue;
-
-                foreach (Control akis in bar.Controls)
-                {
-                    if (!(akis is FlowLayoutPanel) || akis.Dock != DockStyle.Right) continue;
-
-                    foreach (Control c in akis.Controls)
-                    {
-                        if (c.Text == "Kullanıcı Yönetimi")
-                            buton = c;
-                    }
-                }
-            }
-            if (buton == null) return;   // Yönetici değilse bu buton hiç oluşturulmaz
-
-            Control kap = ekle.Parent;
-            buton.Parent = kap;
-            buton.Size = new Size(180, ekle.Height);
-            buton.Location = new Point(kap.ClientSize.Width - buton.Width - 16, ekle.Top);
-            buton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            buton.BringToFront();
-        }
-
-        // Arama şeridindeki kontrolleri büyütüp çakışmadan yeniden dizer
-        private static void FiltreSeridiniBuyut(Form form)
-        {
-            Control satis = KontrolBul(form, "btnSatisEkrani");
-            if (satis == null || satis.Parent == form) return;
-
-            // Pencere, arama şeridindeki butonların çakışacağı kadar daralamasın
-            Rectangle ekran = Screen.FromControl(form).WorkingArea;
-            form.MinimumSize = new Size(Math.Min(1240, ekran.Width), Math.Min(600, ekran.Height));
-
-            Control serit = satis.Parent;
-            Control rapor = KontrolBul(form, "btnRaporlar");
-
-            List<Control> solGrup = new List<Control>();
-            foreach (Control c in serit.Controls)
-            {
-                if (c != satis && c != rapor && (c is Label || c is TextBox || c is ComboBox || c is Button))
-                    solGrup.Add(c);
-            }
-            solGrup.Sort((a, b) => a.Left.CompareTo(b.Left));
-
-            int x = 16;
-            foreach (Control c in solGrup)
-            {
-                bool girdi = c is TextBox || c is ComboBox;
-                c.Font = new Font("Segoe UI", 10.5f, girdi ? FontStyle.Regular : FontStyle.Bold);
-
-                if (c is Label etiket)
-                    etiket.AutoSize = true;
-                else if (c is TextBox)
-                    c.Width = 200;
-                else if (c is ComboBox)
-                    c.Width = 175;
-                else
-                    c.Size = new Size(c.Text.Length > 6 ? 135 : 85, 34);
-
-                int yukseklik = c is Label ? c.PreferredSize.Height : c.Height;
-                c.Location = new Point(x, (serit.Height - yukseklik) / 2);
-                x += c is Label ? c.PreferredSize.Width + 6 : c.Width + 12;
-            }
-
-            int sag = serit.ClientSize.Width - 16;
-            foreach (Control buton in new[] { satis, rapor })
-            {
-                if (buton == null || buton.Parent != serit) continue;
-
-                buton.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
-                buton.Size = new Size(buton == satis ? 180 : 200, 36);
-                buton.Location = new Point(sag - buton.Width, (serit.Height - buton.Height) / 2);
-                buton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-                sag -= buton.Width + 12;
-            }
-        }
 
         private static string Sadelestir(string metin)
         {
@@ -507,14 +344,315 @@ namespace MarketSatisStokSistemi.Services
             return false;
         }
 
-        // Ana ekran tuşlarını dokunmatik kasa boyutuna büyütür (tekrar çağrılsa da kaymaz)
-        private static void Buyut(Form form, string ad, int yukseklik)
-        {
-            Control c = KontrolBul(form, ad);
-            if (c == null || c.Height >= yukseklik) return;
 
-            c.Top -= (yukseklik - c.Height) / 2;
-            c.Height = yukseklik;
+        // ---- Ana ürün ekranı: sol menü düzeni (Designer dosyasına dokunmadan) ----
+        private static void AnaEkranDuzeni(Form form)
+        {
+            Control satis = KontrolBul(form, "btnSatisEkrani");
+            Control ekle = KontrolBul(form, "btnEkle");
+            if (satis == null || ekle == null) return;
+
+            if (!form.Controls.ContainsKey("pnlMenu"))
+                AnaEkraniKur(form, satis, ekle);
+
+            MenuyuBoya(form);
+        }
+
+        private static void AnaEkraniKur(Form form, Control satis, Control ekle)
+        {
+            Control grid = Ilk(form, c => c is DataGridView);
+            Control serit = satis.Parent;
+            if (grid == null || serit == form) return;
+
+            Rectangle ekran = Screen.FromControl(form).WorkingArea;
+            form.MinimumSize = new Size(Math.Min(1240, ekran.Width), Math.Min(650, ekran.Height));
+
+            Control rapor = KontrolBul(form, "btnRaporlar");
+            Control guncelle = KontrolBul(form, "btnGuncelle");
+            Control silButonu = KontrolBul(form, "btnSil");
+            Control cikis = Ilk(form, c => c is Button && c.Text == "Çıkış Yap");
+            Control yonetim = Ilk(form, c => c is Button && c.Text == "Kullanıcı Yönetimi");
+            Control aktif = Ilk(form, c => c is Label && c.Text.StartsWith("Aktif Kullanıcı"));
+            Control toplam = Ilk(form, c => c is Label && c.Text.StartsWith("Toplam Listelenen"));
+            Control eskiUst = aktif == null ? null : EnUst(form, aktif);
+            Control eskiAlt = EnUst(form, ekle);
+
+            // Grid yerinden sökülmez; böylece veri bağlantısı ve satır renkleri korunur
+            Control govde = EnUst(form, grid);
+
+            form.SuspendLayout();
+            Panel menu = new Panel { Name = "pnlMenu", Width = 200, Height = form.ClientSize.Height, BackColor = AnaYesil };
+            Panel alt = new Panel { Name = "pnlAlt", Height = 64, Width = form.ClientSize.Width, BackColor = KartBeyaz };
+            int h = menu.Height;
+
+            menu.Controls.Add(new Label
+            {
+                Text = "Market",
+                AutoSize = true,
+                Location = new Point(16, 18),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 16f, FontStyle.Bold)
+            });
+            menu.Controls.Add(new Label
+            {
+                Text = "Satış ve stok sistemi",
+                AutoSize = true,
+                Location = new Point(18, 52),
+                ForeColor = KenarGri
+            });
+            Yerlestir(satis, menu, 12, 92, 176, 46);
+            menu.Controls.Add(new Label
+            {
+                Text = "   Ürünler",
+                Bounds = new Rectangle(12, 152, 176, 40),
+                TextAlign = ContentAlignment.MiddleLeft,
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(62, 70, 81),
+                Font = new Font("Segoe UI", 10f, FontStyle.Bold)
+            });
+            Yerlestir(rapor, menu, 12, 196, 176, 40);
+            Yerlestir(yonetim, menu, 12, 240, 176, 40);   // Yalnızca yöneticide vardır
+
+            if (aktif != null)
+            {
+                string kisi = aktif.Text.Split('|')[0].Replace("Aktif Kullanıcı:", "").Trim().Replace(" (", "\n(");
+                Label bilgi = new Label
+                {
+                    Text = kisi,
+                    Bounds = new Rectangle(14, h - 112, 180, 48),
+                    ForeColor = Color.White,
+                    Anchor = AnchorStyles.Bottom | AnchorStyles.Left
+                };
+                menu.Controls.Add(bilgi);
+            }
+            Yerlestir(cikis, menu, 12, h - 54, 176, 40);
+            if (cikis != null) cikis.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+
+            // Arama şeridi: solda filtreler, sağda "Yeni Ürün Ekle"
+            serit.Parent = form;
+            serit.Height = 66;
+            serit.BackColor = KartBeyaz;
+            List<Control> filtreler = new List<Control>();
+            foreach (Control c in serit.Controls)
+            {
+                if (c != ekle && (c is Label || c is TextBox || c is ComboBox || c is Button))
+                    filtreler.Add(c);
+            }
+            filtreler.Sort((x1, x2) => x1.Left.CompareTo(x2.Left));
+            int x = 16;
+            foreach (Control c in filtreler)
+            {
+                c.Font = new Font("Segoe UI", 10f);
+                if (c is Label etiket) etiket.AutoSize = true;
+                else if (c is TextBox) c.Width = 200;
+                else if (c is ComboBox) c.Width = 170;
+                else c.Size = new Size(c.Text.Length > 6 ? 135 : 80, 34);
+
+                int yukseklik = c is Label ? c.PreferredSize.Height : c.Height;
+                c.Location = new Point(x, (serit.Height - yukseklik) / 2);
+                x += c is Label ? c.PreferredSize.Width + 6 : c.Width + 12;
+            }
+            Yerlestir(ekle, serit, serit.Width - 176, 15, 160, 36);
+            ekle.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+            // Alt çubuk: seçili ürün işlemleri ve toplam
+            Yerlestir(guncelle, alt, 16, 14, 180, 36);
+            Yerlestir(silButonu, alt, 208, 14, 160, 36);
+            if (toplam != null)
+            {
+                toplam.Parent = alt;
+                toplam.Location = new Point(388, 22);
+                toplam.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                toplam.BackColor = KartBeyaz;
+                toplam.ForeColor = KoyuYazi;
+            }
+
+            if (eskiUst != null) eskiUst.Visible = false;
+            if (eskiAlt != serit && eskiAlt != govde && eskiAlt != ekle) eskiAlt.Visible = false;
+
+            form.Controls.Add(alt);
+            form.Controls.Add(menu);
+            govde.Dock = DockStyle.Fill;
+            serit.Dock = DockStyle.Top;
+            alt.Dock = DockStyle.Bottom;
+            menu.Dock = DockStyle.Left;
+            form.Controls.SetChildIndex(govde, 0);
+            form.Controls.SetChildIndex(serit, 1);
+            form.Controls.SetChildIndex(alt, 2);
+            form.Controls.SetChildIndex(menu, 3);
+            form.ResumeLayout(true);
+        }
+
+        private static void MenuyuBoya(Form form)
+        {
+            Control[] menu = form.Controls.Find("pnlMenu", false);
+            if (menu.Length == 0) return;
+
+            foreach (Control c in menu[0].Controls)
+            {
+                if (!(c is Button b)) continue;
+
+                b.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+                if (!b.Enabled) continue;   // Yetkisiz buton gri kalır
+
+                b.FlatAppearance.BorderSize = 0;
+                if (b.Name == "btnSatisEkrani" || b.Text == "Çıkış Yap") continue;
+
+                b.BackColor = AnaYesil;
+                b.ForeColor = Color.FromArgb(209, 213, 219);
+                b.TextAlign = ContentAlignment.MiddleLeft;
+                b.FlatAppearance.MouseOverBackColor = Color.FromArgb(62, 70, 81);
+                b.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 85, 99);
+            }
+        }
+
+        private static void Yerlestir(Control c, Control hedef, int x, int y, int genislik, int yukseklik)
+        {
+            if (c == null) return;
+
+            c.Parent = hedef;
+            c.Dock = DockStyle.None;
+            c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            c.Margin = Padding.Empty;
+            c.MinimumSize = Size.Empty;
+            c.Bounds = new Rectangle(x, y, genislik, yukseklik);
+        }
+
+        private static Control Ilk(Control kap, Predicate<Control> kosul)
+        {
+            foreach (Control c in kap.Controls)
+            {
+                if (kosul(c)) return c;
+                Control alt = Ilk(c, kosul);
+                if (alt != null) return alt;
+            }
+            return null;
+        }
+
+        private static Control EnUst(Form form, Control c)
+        {
+            while (c.Parent != null && c.Parent != form)
+                c = c.Parent;
+            return c;
+        }
+
+        // ---- Yeni Ürün Ekle / Ürün Güncelle penceresi ----
+        private static void UrunFormunuDuzenle(Form form)
+        {
+            if (form.GetType().Name != "FrmUrunForm" || Ilk(form, c => c.Name == "pnlBaslik") != null) return;
+
+            Control kaydet = Ilk(form, c => c is Button && (c.Text.Contains("Kaydet") || c.Text.Contains("Güncelle")));
+            Control iptal = Ilk(form, c => c is Button && c.Text.Contains("İptal"));
+            if (kaydet == null) return;
+
+            Control kap = kaydet.Parent;
+            List<Control> etiketler = new List<Control>();
+            List<Control> girdiler = new List<Control>();
+            foreach (Control c in kap.Controls)
+            {
+                if (c is Label) etiketler.Add(c);
+                else if (c is TextBox || c is ComboBox || c is NumericUpDown || c is DateTimePicker) girdiler.Add(c);
+            }
+            girdiler.Sort((a, b) => a.Top.CompareTo(b.Top));
+
+            const int genislik = 480, kenar = 24, yarim = 208, ustBosluk = 92, satirAraligi = 62;
+            List<Tuple<Control, Control, int, int>> alanlar = new List<Tuple<Control, Control, int, int>>();
+            int ekSatir = 5, sonSatir = 0;
+
+            // Her girdiyi solundaki etiketle eşleştirip iki sütunlu yerleşimdeki yerini belirle
+            foreach (Control girdi in girdiler)
+            {
+                Control etiket = null;
+                int enYakin = 20;
+                foreach (Control e in etiketler)
+                {
+                    int fark = Math.Abs((e.Top + e.Height / 2) - (girdi.Top + girdi.Height / 2));
+                    if (e.Left < girdi.Left && fark < enYakin) { etiket = e; enYakin = fark; }
+                }
+
+                string ad = etiket == null ? "" : etiket.Text.ToLower(Tr);
+                int satir, sutun;   // sutun: 0 sol, 1 sağ, -1 tam genişlik
+                if (ad.Contains("barkod")) { satir = 0; sutun = 0; }
+                else if (ad.Contains("kategori")) { satir = 0; sutun = 1; }
+                else if (ad.Contains("ürün adı")) { satir = 1; sutun = -1; }
+                else if (ad.Contains("fiyat")) { satir = 2; sutun = 0; }
+                else if (ad.Contains("kdv")) { satir = 2; sutun = 1; }
+                else if (ad.Contains("kritik")) { satir = 3; sutun = 1; }
+                else if (ad.Contains("stok")) { satir = 3; sutun = 0; }
+                else if (ad.Contains("kullanma") || ad.Contains("skt")) { satir = 4; sutun = 0; }
+                else if (ad.Contains("garanti")) { satir = 4; sutun = 1; }
+                else { satir = ekSatir++; sutun = -1; }
+
+                alanlar.Add(Tuple.Create(etiket, girdi, satir, sutun));
+                sonSatir = Math.Max(sonSatir, satir);
+            }
+
+            int altY = ustBosluk + (sonSatir + 1) * satirAraligi + 6;
+            form.SuspendLayout();
+            form.AutoScroll = false;
+            form.ClientSize = new Size(genislik, altY + 68);
+            if (kap != form) kap.Dock = DockStyle.Fill;
+            kap.BackColor = KartBeyaz;
+
+            foreach (var alan in alanlar)
+            {
+                int x = alan.Item4 == 1 ? kenar + yarim + 16 : kenar;
+                int y = ustBosluk + alan.Item3 * satirAraligi;
+                if (alan.Item1 is Label etiket)
+                {
+                    etiket.AutoSize = true;
+                    etiket.Text = etiket.Text.TrimEnd(':', ' ');
+                    etiket.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+                    etiket.ForeColor = Color.FromArgb(75, 85, 99);
+                    etiket.Location = new Point(x, y);
+                }
+                Control girdi = alan.Item2;
+                girdi.Font = new Font("Segoe UI", 11f);
+                girdi.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                girdi.Location = new Point(x, y + 22);
+                girdi.Width = alan.Item4 < 0 ? genislik - 2 * kenar : yarim;
+                girdi.TabIndex = alan.Item3 * 2 + Math.Max(0, alan.Item4);
+            }
+
+            Panel baslik = new Panel { Name = "pnlBaslik", Bounds = new Rectangle(0, 0, genislik, 76), BackColor = AnaYesil };
+            baslik.Controls.Add(new Label
+            {
+                Text = form.Text,
+                AutoSize = true,
+                Location = new Point(kenar - 2, 12),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 15f, FontStyle.Bold)
+            });
+            baslik.Controls.Add(new Label
+            {
+                Text = "Ürün bilgilerini girip kaydedin",
+                AutoSize = true,
+                Location = new Point(kenar, 46),
+                ForeColor = KenarGri
+            });
+            baslik.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 4, BackColor = TuruncuVurgu });
+            kap.Controls.Add(baslik);
+
+            Panel alt = new Panel { Bounds = new Rectangle(0, altY, genislik, 68), BackColor = ArkaPlan };
+            kap.Controls.Add(alt);
+            Yerlestir(iptal, alt, genislik - kenar - 272, 15, 110, 38);
+            Yerlestir(kaydet, alt, genislik - kenar - 150, 15, 150, 38);
+            kaydet.BackColor = TuruncuVurgu;
+            kaydet.ForeColor = Color.White;
+            ((Button)kaydet).FlatAppearance.BorderSize = 0;
+            ((Button)kaydet).FlatAppearance.MouseOverBackColor = Koyulastir(TuruncuVurgu, 0.92);
+            if (iptal is Button vazgec)
+            {
+                vazgec.BackColor = KartBeyaz;
+                vazgec.ForeColor = KoyuYazi;
+                vazgec.FlatAppearance.BorderColor = KenarGri;
+            }
+            form.ResumeLayout(true);
+
+            // Büyüyen pencereyi yeniden ortala
+            Rectangle hedef = form.Owner != null ? form.Owner.Bounds : Screen.FromControl(form).WorkingArea;
+            form.Location = new Point(hedef.Left + (hedef.Width - form.Width) / 2,
+                                      hedef.Top + (hedef.Height - form.Height) / 2);
         }
 
         private static void ButonStillendir(Button btn)
@@ -530,37 +668,25 @@ namespace MarketSatisStokSistemi.Services
 
             string metin = " " + (btn.Text ?? "").ToLower(Tr) + " ";
             Color zemin = KartBeyaz;    // Varsayılan: ikincil buton
-            Color yazi = Color.White;
-            int kenar = 0;
+            Color yazi = KoyuYazi;
+            Color cerceve = KenarGri;
+            int kenar = 1;
 
-            if (Icerir(metin, " sil ", "iptal", "çıkış", "kaldır", "çıkar"))
-                zemin = KirmiziTehlike;
-            else if (Icerir(metin, "ekle", "kaydet", "tamamla", "giriş"))
-                zemin = CanliYesil;
-            else if (Icerir(metin, "güncelle", "düzenle"))
-                zemin = GuncelleMavi;
-            else if (Icerir(metin, "satış"))
-                zemin = TuruncuVurgu;
-            else if (Icerir(metin, "rapor"))
-                zemin = MaviBilgi;
-            else if (Icerir(metin, "kullanıcı yönetimi"))
+            if (Icerir(metin, "çıkış"))
             {
-                zemin = GuncelleMavi;
+                zemin = KirmiziTehlike; yazi = Color.White; kenar = 0;
             }
-            else if (Icerir(metin, "kamera"))
-                zemin = MaviBilgi;
-            else if (Icerir(metin, "barkod", "aktif", "şifre"))
-                zemin = GuncelleMavi;
-            else if (Icerir(metin, "uygula"))
-                zemin = AnaYesil;
-            else if (Icerir(metin, "%"))
-                zemin = TuruncuVurgu;
-            else if (metin == " ara ")
-                zemin = AnaYesil;
-            else
+            else if (Icerir(metin, " sil ", "iptal", "kaldır", "çıkar", "temizle"))
             {
-                yazi = Icerir(metin, "temizle") ? KirmiziTehlike : AnaYesil;
-                kenar = 1;
+                yazi = KirmiziTehlike; cerceve = KirmiziTehlike;
+            }
+            else if (Icerir(metin, "satış", "tamamla"))
+            {
+                zemin = TuruncuVurgu; yazi = Color.White; kenar = 0;
+            }
+            else if (Icerir(metin, "ekle", "kaydet", "giriş", "kamera", "barkod", "uygula", "%", "aktif", "şifre") || metin == " ara ")
+            {
+                zemin = AnaYesil; yazi = Color.White; kenar = 0;
             }
 
             btn.UseVisualStyleBackColor = false;
@@ -569,7 +695,7 @@ namespace MarketSatisStokSistemi.Services
             btn.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             btn.Cursor = Cursors.Hand;
             btn.FlatAppearance.BorderSize = kenar;
-            btn.FlatAppearance.BorderColor = KenarGri;
+            btn.FlatAppearance.BorderColor = cerceve;
             btn.FlatAppearance.MouseOverBackColor = Koyulastir(zemin, 0.92);
             btn.FlatAppearance.MouseDownBackColor = Koyulastir(zemin, 0.84);
         }
