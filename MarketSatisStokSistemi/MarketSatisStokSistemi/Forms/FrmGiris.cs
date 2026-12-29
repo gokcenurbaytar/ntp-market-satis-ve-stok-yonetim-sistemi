@@ -43,7 +43,7 @@ namespace MarketSatisStokSistemi.Forms
             ArayuzuOlustur();
             this.Load += FrmGiris_Load;
             this.FormClosing += FrmGiris_FormClosing;
-            MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
+            TemaYoneticisi.Uygula(this);
         }
 
         private void FrmGiris_Load(object sender, EventArgs e)
@@ -61,7 +61,7 @@ namespace MarketSatisStokSistemi.Forms
             if (_webAuthn.TunelHazir)
             {
                 TunelAktifArayuzuGuncelle(
-                    "Tünel hâlâ aktif — kayıtlı cihazla doğrudan '2) Parmak İzi ile Giriş' yapabilirsiniz.");
+                    "Tünel aktif — bağlantı koptuysa 'Tüneli Yenile'ye basıp yeni QR oluşturabilirsiniz.");
             }
 
             txtSifre.Clear();
@@ -337,10 +337,21 @@ namespace MarketSatisStokSistemi.Forms
             lblTunelDurum.Text = "Aktif: " + rp.Substring(0, Math.Min(22, rp.Length)) + (rp.Length > 22 ? "..." : "");
             btnCihazKaydet.Enabled = true;
             btnParmakIziGiris.Enabled = true;
-            btnTunel.Enabled = false;
-            btnTunel.Text = "Tünel Aktif";
+            btnTunel.Enabled = true;
+            btnTunel.Text = "Tüneli Yenile";
             lblQrBilgi.ForeColor = Color.FromArgb(73, 80, 87);
             lblQrBilgi.Text = bilgiMesaji;
+        }
+
+        private void QrTemizle()
+        {
+            _sayacTimer.Stop();
+            if (picQr.Image != null)
+            {
+                Image eski = picQr.Image;
+                picQr.Image = null;
+                eski.Dispose();
+            }
         }
 
         private void BtnGiris_Click(object sender, EventArgs e)
@@ -361,12 +372,17 @@ namespace MarketSatisStokSistemi.Forms
         private async void BtnTunel_Click(object sender, EventArgs e)
         {
             btnTunel.Enabled = false;
+            btnCihazKaydet.Enabled = false;
+            btnParmakIziGiris.Enabled = false;
+            QrTemizle();
+            _webAuthn.AktifOturumuIptalEt();
+
             lblTunelDurum.ForeColor = Color.FromArgb(13, 110, 253);
             lblTunelDurum.Text = "Tünel açılıyor (5–10 sn)...";
 
             try
             {
-                await _webAuthn.TuneliBaslatAsync();
+                await _webAuthn.TuneliBaslatAsync(true);
                 if (IsDisposed) return;
 
                 TunelAktifArayuzuGuncelle(
@@ -378,6 +394,7 @@ namespace MarketSatisStokSistemi.Forms
                 lblTunelDurum.ForeColor = Color.FromArgb(180, 40, 40);
                 lblTunelDurum.Text = "Tünel başlatılamadı";
                 btnTunel.Enabled = true;
+                btnTunel.Text = "Tüneli Başlat (HTTPS)";
                 MessageBox.Show(ex.Message, "Tünel Bağlantı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -455,11 +472,8 @@ namespace MarketSatisStokSistemi.Forms
             _kalanSaniye--;
             if (_kalanSaniye <= 0)
             {
-                _sayacTimer.Stop();
+                QrTemizle();
                 _webAuthn.AktifOturumuIptalEt();
-                Image eski = picQr.Image;
-                picQr.Image = null;
-                if (eski != null) eski.Dispose();
                 lblQrBilgi.ForeColor = Color.FromArgb(180, 40, 40);
                 lblQrBilgi.Text = "QR kodun süresi doldu. Tekrar oluşturun.";
                 return;
@@ -484,10 +498,7 @@ namespace MarketSatisStokSistemi.Forms
 
                 if (sonuc.KayitMi)
                 {
-                    Image eski = picQr.Image;
-                    picQr.Image = null;
-                    if (eski != null) eski.Dispose();
-
+                    QrTemizle();
                     txtSifre.Clear();
                     lblQrBilgi.ForeColor = Color.FromArgb(25, 135, 84);
                     lblQrBilgi.Text = $"✓ {sonuc.CihazNotu} kaydedildi! Artık şifresiz '2) Parmak İzi ile Giriş' yapabilirsiniz.";
@@ -515,7 +526,7 @@ namespace MarketSatisStokSistemi.Forms
 
         private void FrmGiris_FormClosing(object sender, FormClosingEventArgs e)
         {
-            _sayacTimer.Stop();
+            QrTemizle();
             _sayacTimer.Dispose();
             _webAuthn.OturumBasarili -= WebAuthn_OturumBasarili;
 
@@ -523,13 +534,6 @@ namespace MarketSatisStokSistemi.Forms
                 _webAuthn.AktifOturumuIptalEt();
             else
                 _webAuthn.Dispose();
-
-            if (picQr.Image != null)
-            {
-                Image eski = picQr.Image;
-                picQr.Image = null;
-                eski.Dispose();
-            }
         }
     }
 }

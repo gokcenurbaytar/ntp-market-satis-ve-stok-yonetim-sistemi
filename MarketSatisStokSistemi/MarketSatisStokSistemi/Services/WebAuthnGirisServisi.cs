@@ -57,7 +57,21 @@ namespace MarketSatisStokSistemi.Services
         public string RpId { get; private set; }
         public bool TunelHazir
         {
-            get { return _calisiyor && !string.IsNullOrEmpty(PublicOrigin) && !string.IsNullOrEmpty(RpId); }
+            get
+            {
+                try
+                {
+                    return _calisiyor
+                        && _tunelSureci != null
+                        && !_tunelSureci.HasExited
+                        && !string.IsNullOrEmpty(PublicOrigin)
+                        && !string.IsNullOrEmpty(RpId);
+                }
+                catch
+                {
+                    return false;
+                }
+            }
         }
 
         public event Action<BiyometrikOturumSonucu> OturumBasarili;
@@ -67,9 +81,9 @@ namespace MarketSatisStokSistemi.Services
             _kullaniciServisi = kullaniciServisi;
         }
 
-        public Task<string> TuneliBaslatAsync()
+        public Task<string> TuneliBaslatAsync(bool zorlaYenile = false)
         {
-            if (TunelHazir)
+            if (!zorlaYenile && TunelHazir)
                 return Task.FromResult(PublicOrigin);
 
             Durdur();
@@ -164,6 +178,12 @@ namespace MarketSatisStokSistemi.Services
             proc.ErrorDataReceived += satirGeldi;
             proc.Exited += (s, e) =>
             {
+                if (_tunelSureci == proc)
+                {
+                    PublicOrigin = null;
+                    RpId = null;
+                }
+
                 string detay;
                 lock (ciktiTampon) { detay = ciktiTampon.ToString().Trim(); }
                 urlTamamlama.TrySetException(new Exception(
@@ -217,6 +237,12 @@ namespace MarketSatisStokSistemi.Services
         {
             if (!TunelHazir)
                 throw new InvalidOperationException("Önce 'Tüneli Başlat' butonuna basın.");
+
+            List<BiyometrikAnahtar> mevcutAnahtarlar = _kullaniciServisi.AnahtarlariGetir(kullanici.KullaniciID, RpId);
+            if (mevcutAnahtarlar.Count > 0)
+                throw new InvalidOperationException(
+                    "Bu hesapta mevcut tünel için zaten kayıtlı bir cihaz bulunuyor.\n" +
+                    "Güvenlik gereği şifre ile ikinci bir cihaz eklenemez; doğrudan '2) Parmak İzi ile Giriş' yapabilirsiniz.");
 
             string token = RastgeleBase64Url(18);
             string challenge = RastgeleBase64Url(32);
