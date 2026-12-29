@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using MarketSatisStokSistemi.Data;
@@ -12,6 +14,7 @@ namespace MarketSatisStokSistemi.Forms
     {
         private readonly VeriTabani _db = new VeriTabani();
         private readonly Sepet _sepet = new Sepet();
+        private FrmKameraBarkod _frmKamera;
 
         public FrmSatis()
         {
@@ -20,9 +23,127 @@ namespace MarketSatisStokSistemi.Forms
 
         private void FrmSatis_Load(object sender, EventArgs e)
         {
+            KameraVeBarkodCubugunuEkle();
+            this.FormClosing += FrmSatis_FormClosing;
+
             cmbOdemeTuru.SelectedIndex = 0;
             SepetGorunumunuYenile();
             txtBarkod.Focus();
+        }
+
+        private void KameraVeBarkodCubugunuEkle()
+        {
+            const int barYukseklik = 42;
+
+            Dictionary<Control, AnchorStyles> eskiAnchorlar = new Dictionary<Control, AnchorStyles>();
+            foreach (Control c in this.Controls)
+            {
+                eskiAnchorlar[c] = c.Anchor;
+                c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            }
+
+            if (this.WindowState == FormWindowState.Normal)
+            {
+                int hedefYukseklik = this.Height + barYukseklik;
+                int ekranMax = Screen.FromControl(this).WorkingArea.Height;
+                this.Height = Math.Min(hedefYukseklik, ekranMax);
+            }
+
+            foreach (Control c in this.Controls)
+            {
+                if (c.Dock == DockStyle.None)
+                    c.Top += barYukseklik;
+            }
+
+            foreach (var kvp in eskiAnchorlar)
+                kvp.Key.Anchor = kvp.Value;
+
+            Panel ustBar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = barYukseklik,
+                BackColor = Color.FromArgb(236, 241, 247),
+                Padding = new Padding(10, 6, 10, 6)
+            };
+
+            Button btnKamera = new Button
+            {
+                Text = "Kamera ile Barkod Okut",
+                Width = 190,
+                Height = 30,
+                Left = 10,
+                Top = 6,
+                BackColor = Color.FromArgb(25, 135, 84),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold)
+            };
+            btnKamera.FlatAppearance.BorderSize = 0;
+            btnKamera.Click += BtnKameraAc_Click;
+
+            Button btnBarkodlar = new Button
+            {
+                Text = "Barkod Oluştur / Göster",
+                Width = 190,
+                Height = 30,
+                Left = 210,
+                Top = 6,
+                BackColor = Color.FromArgb(13, 110, 253),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold)
+            };
+            btnBarkodlar.FlatAppearance.BorderSize = 0;
+            btnBarkodlar.Click += BtnBarkodlarAc_Click;
+
+            ustBar.Controls.Add(btnKamera);
+            ustBar.Controls.Add(btnBarkodlar);
+            this.Controls.Add(ustBar);
+        }
+
+        private void BtnKameraAc_Click(object sender, EventArgs e)
+        {
+            if (_frmKamera != null && !_frmKamera.IsDisposed)
+            {
+                _frmKamera.BringToFront();
+                _frmKamera.Focus();
+                return;
+            }
+
+            _frmKamera = new FrmKameraBarkod(KameraBarkodundanEkle);
+            Rectangle alan = Screen.FromControl(this).WorkingArea;
+            int hedefX = Math.Min(this.Right + 8, alan.Right - _frmKamera.Width);
+            int hedefY = Math.Max(alan.Top, Math.Min(this.Top, alan.Bottom - _frmKamera.Height));
+            _frmKamera.Location = new Point(Math.Max(alan.Left, hedefX), hedefY);
+            _frmKamera.Show(this);
+        }
+
+        private void BtnBarkodlarAc_Click(object sender, EventArgs e)
+        {
+            using (FrmBarkodlar frm = new FrmBarkodlar())
+            {
+                frm.ShowDialog(this);
+            }
+        }
+
+        private void FrmSatis_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (_frmKamera != null && !_frmKamera.IsDisposed)
+            {
+                _frmKamera.Close();
+            }
+        }
+
+        private bool KameraBarkodundanEkle(string barkod, out string mesaj)
+        {
+            txtBarkod.Text = barkod;
+            bool eklendi = UrunuBarkodlaSepeteEkle(barkod, 1, out mesaj);
+            if (eklendi)
+            {
+                txtBarkod.Clear();
+                nudAdet.Value = 1;
+            }
+            return eklendi;
         }
 
         private void TxtBarkod_KeyDown(object sender, KeyEventArgs e)
@@ -49,6 +170,24 @@ namespace MarketSatisStokSistemi.Forms
                 return;
             }
 
+            int adet = (int)nudAdet.Value;
+            string mesaj;
+            if (UrunuBarkodlaSepeteEkle(barkod, adet, out mesaj))
+            {
+                txtBarkod.Clear();
+                nudAdet.Value = 1;
+                txtBarkod.Focus();
+            }
+            else
+            {
+                MessageBox.Show(mesaj, "Sepet İşlemi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtBarkod.SelectAll();
+                txtBarkod.Focus();
+            }
+        }
+
+        private bool UrunuBarkodlaSepeteEkle(string barkod, int adet, out string mesaj)
+        {
             try
             {
                 DataTable dt = _db.ExecuteQuery(
@@ -57,25 +196,21 @@ namespace MarketSatisStokSistemi.Forms
 
                 if (dt.Rows.Count == 0)
                 {
-                    MessageBox.Show($"'{barkod}' barkoduna ait ürün bulunamadı.", "Ürün Bulunamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtBarkod.SelectAll();
-                    txtBarkod.Focus();
-                    return;
+                    mesaj = $"'{barkod}' barkoduna ait ürün bulunamadı.";
+                    return false;
                 }
 
                 Urun urun = VeritabanindanPolimorfikUrunOlustur(dt.Rows[0]);
-                int adet = (int)nudAdet.Value;
-
                 _sepet.UrunEkle(urun, adet);
                 SepetGorunumunuYenile();
 
-                txtBarkod.Clear();
-                nudAdet.Value = 1;
-                txtBarkod.Focus();
+                mesaj = $"Sepete eklendi: {urun.UrunAdi} ({urun.Barkod})";
+                return true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Sepet İşlemi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                mesaj = ex.Message;
+                return false;
             }
         }
 
