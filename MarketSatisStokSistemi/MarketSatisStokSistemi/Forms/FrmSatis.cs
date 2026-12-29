@@ -14,12 +14,163 @@ namespace MarketSatisStokSistemi.Forms
     {
         private readonly VeriTabani _db = new VeriTabani();
         private readonly Sepet _sepet = new Sepet();
+        private readonly Timer _canliAramaTimer = new Timer();
         private FrmKameraBarkod _frmKamera;
+        private ListBox _lstOneri;
+        private bool _programatikBarkodDegisiyor;
 
         public FrmSatis()
         {
             InitializeComponent();
             MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
+            CanliAramaAltyapisiniKur();
+        }
+
+        private void CanliAramaAltyapisiniKur()
+        {
+            _canliAramaTimer.Interval = 150;
+            _canliAramaTimer.Tick += CanliAramaTimer_Tick;
+
+            txtBarkod.TextChanged += TxtBarkod_TextChanged;
+            txtBarkod.KeyDown += TxtBarkod_KeyDown;
+
+            _lstOneri = new ListBox
+            {
+                Name = "lstCanliOneri",
+                Visible = false,
+                Font = new Font("Segoe UI", 9.5f),
+                Height = 165,
+                Width = Math.Max(340, txtBarkod.Width + 120),
+                IntegralHeight = false,
+                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = Color.White,
+                ForeColor = Color.FromArgb(30, 41, 59)
+            };
+
+            _lstOneri.DoubleClick += (s, e) => SeciliOneriyiSepeteAktar();
+            _lstOneri.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    SeciliOneriyiSepeteAktar();
+                }
+                else if (e.KeyCode == Keys.Escape)
+                {
+                    _lstOneri.Visible = false;
+                    txtBarkod.Focus();
+                }
+            };
+
+            this.Controls.Add(_lstOneri);
+            _lstOneri.BringToFront();
+
+            this.MouseDown += (s, e) =>
+            {
+                if (!_lstOneri.Bounds.Contains(e.Location))
+                    _lstOneri.Visible = false;
+            };
+        }
+
+        private void OneriListesiniKonumlandir()
+        {
+            if (_lstOneri == null || txtBarkod == null) return;
+
+            Point ekranKonumu = txtBarkod.PointToScreen(new Point(0, txtBarkod.Height + 2));
+            Point formKonumu = this.PointToClient(ekranKonumu);
+
+            _lstOneri.Left = Math.Max(8, formKonumu.X);
+            _lstOneri.Top = Math.Max(8, formKonumu.Y);
+            _lstOneri.Width = Math.Min(Math.Max(340, txtBarkod.Width + 120), this.ClientSize.Width - _lstOneri.Left - 16);
+            _lstOneri.BringToFront();
+        }
+
+        private void TxtBarkod_TextChanged(object sender, EventArgs e)
+        {
+            if (_programatikBarkodDegisiyor) return;
+
+            _canliAramaTimer.Stop();
+            _canliAramaTimer.Start();
+        }
+
+        private void CanliAramaTimer_Tick(object sender, EventArgs e)
+        {
+            _canliAramaTimer.Stop();
+            if (IsDisposed) return;
+
+            string metin = txtBarkod.Text.Trim();
+            if (metin.Length < 2)
+            {
+                _lstOneri.Visible = false;
+                return;
+            }
+
+            try
+            {
+                string sql = @"
+                    SELECT TOP 12 UrunID, Barkod, UrunAdi, BirimFiyat, StokMiktari
+                    FROM dbo.Urunler
+                    WHERE Barkod LIKE @arama OR UrunAdi LIKE @arama
+                    ORDER BY CASE WHEN Barkod LIKE @baslangic THEN 0 ELSE 1 END, UrunAdi ASC";
+
+                DataTable dt = _db.ExecuteQuery(
+                    sql,
+                    new SqlParameter("@arama", "%" + metin + "%"),
+                    new SqlParameter("@baslangic", metin + "%"));
+
+                if (dt.Rows.Count == 0)
+                {
+                    _lstOneri.DataSource = null;
+                    _lstOneri.Visible = false;
+                    return;
+                }
+
+                dt.Columns.Add("Gorunum", typeof(string));
+                foreach (DataRow r in dt.Rows)
+                {
+                    r["Gorunum"] = $"{r["Barkod"]}  |  {r["UrunAdi"]}  ({Convert.ToDecimal(r["BirimFiyat"]):N2} TL, Stok: {r["StokMiktari"]})";
+                }
+
+                OneriListesiniKonumlandir();
+                _lstOneri.DisplayMember = "Gorunum";
+                _lstOneri.ValueMember = "UrunID";
+                _lstOneri.DataSource = dt;
+                _lstOneri.Visible = true;
+                _lstOneri.BringToFront();
+            }
+            catch
+            {
+                _lstOneri.Visible = false;
+            }
+        }
+
+        private void SeciliOneriyiSepeteAktar()
+        {
+            if (_lstOneri.SelectedItem is DataRowView row)
+            {
+                string barkod = Convert.ToString(row["Barkod"]);
+                _lstOneri.Visible = false;
+
+                int adet = (int)nudAdet.Value;
+                string mesaj;
+                if (UrunuBarkodlaSepeteEkle(barkod, adet, out mesaj))
+                {
+                    BarkodKutusunuTemizle();
+                    nudAdet.Value = 1;
+                    txtBarkod.Focus();
+                }
+                else
+                {
+                    MessageBox.Show(mesaj, "Sepet İşlemi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        private void BarkodKutusunuTemizle()
+        {
+            _programatikBarkodDegisiyor = true;
+            txtBarkod.Clear();
+            _programatikBarkodDegisiyor = false;
         }
 
         private void FrmSatis_Load(object sender, EventArgs e)
@@ -39,6 +190,7 @@ namespace MarketSatisStokSistemi.Forms
             Dictionary<Control, AnchorStyles> eskiAnchorlar = new Dictionary<Control, AnchorStyles>();
             foreach (Control c in this.Controls)
             {
+                if (c == _lstOneri) continue;
                 eskiAnchorlar[c] = c.Anchor;
                 c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             }
@@ -52,6 +204,7 @@ namespace MarketSatisStokSistemi.Forms
 
             foreach (Control c in this.Controls)
             {
+                if (c == _lstOneri) continue;
                 if (c.Dock == DockStyle.None)
                     c.Top += barYukseklik;
             }
@@ -100,6 +253,9 @@ namespace MarketSatisStokSistemi.Forms
             ustBar.Controls.Add(btnKamera);
             ustBar.Controls.Add(btnBarkodlar);
             this.Controls.Add(ustBar);
+
+            if (_lstOneri != null)
+                _lstOneri.BringToFront();
         }
 
         private void BtnKameraAc_Click(object sender, EventArgs e)
@@ -129,6 +285,7 @@ namespace MarketSatisStokSistemi.Forms
 
         private void FrmSatis_FormClosing(object sender, FormClosingEventArgs e)
         {
+            _canliAramaTimer.Stop();
             if (_frmKamera != null && !_frmKamera.IsDisposed)
             {
                 _frmKamera.Close();
@@ -137,11 +294,14 @@ namespace MarketSatisStokSistemi.Forms
 
         private bool KameraBarkodundanEkle(string barkod, out string mesaj)
         {
+            _programatikBarkodDegisiyor = true;
             txtBarkod.Text = barkod;
+            _programatikBarkodDegisiyor = false;
+
             bool eklendi = UrunuBarkodlaSepeteEkle(barkod, 1, out mesaj);
             if (eklendi)
             {
-                txtBarkod.Clear();
+                BarkodKutusunuTemizle();
                 nudAdet.Value = 1;
             }
             return eklendi;
@@ -149,15 +309,29 @@ namespace MarketSatisStokSistemi.Forms
 
         private void TxtBarkod_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Enter)
+            if (e.KeyCode == Keys.Down && _lstOneri.Visible && _lstOneri.Items.Count > 0)
+            {
+                _lstOneri.Focus();
+                _lstOneri.SelectedIndex = 0;
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                _lstOneri.Visible = false;
+            }
+            else if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
-                SepeteBarkodlaUrunEkle();
+                if (_lstOneri.Visible && _lstOneri.SelectedItem != null)
+                    SeciliOneriyiSepeteAktar();
+                else
+                    SepeteBarkodlaUrunEkle();
             }
         }
 
         private void BtnSepeteEkle_Click(object sender, EventArgs e)
         {
+            _lstOneri.Visible = false;
             SepeteBarkodlaUrunEkle();
         }
 
@@ -166,7 +340,7 @@ namespace MarketSatisStokSistemi.Forms
             string barkod = txtBarkod.Text.Trim();
             if (string.IsNullOrWhiteSpace(barkod))
             {
-                MessageBox.Show("Lütfen bir barkod girin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Lütfen bir barkod veya ürün adı girin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtBarkod.Focus();
                 return;
             }
@@ -175,7 +349,7 @@ namespace MarketSatisStokSistemi.Forms
             string mesaj;
             if (UrunuBarkodlaSepeteEkle(barkod, adet, out mesaj))
             {
-                txtBarkod.Clear();
+                BarkodKutusunuTemizle();
                 nudAdet.Value = 1;
                 txtBarkod.Focus();
             }

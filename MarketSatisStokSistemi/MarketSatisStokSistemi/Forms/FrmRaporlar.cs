@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,11 +16,44 @@ namespace MarketSatisStokSistemi.Forms
     {
         private readonly VeriTabani _db = new VeriTabani();
         private readonly GeminiAnalizServisi _aiServis = new GeminiAnalizServisi();
+        private Button btnSktFireOnleme;
 
         public FrmRaporlar()
         {
             InitializeComponent();
+            SktFireButonuEkle();
             MarketSatisStokSistemi.Services.TemaYoneticisi.Uygula(this);
+        }
+
+        private void SktFireButonuEkle()
+        {
+            if (btnAiRaporKaydet == null || btnAiRaporKaydet.Parent == null)
+                return;
+
+            if (txtApiKey != null && txtApiKey.Width > 180)
+            {
+                txtApiKey.Width -= 85;
+                if (btnAiAnalizEt != null)
+                    btnAiAnalizEt.Left = txtApiKey.Right + 8;
+                btnAiRaporKaydet.Left = (btnAiAnalizEt != null ? btnAiAnalizEt.Right : txtApiKey.Right) + 8;
+            }
+
+            btnSktFireOnleme = new Button
+            {
+                Name = "btnSktFireOnleme",
+                Text = "SKT AI İndirim",
+                Size = new Size(135, btnAiRaporKaydet.Height),
+                Location = new Point(btnAiRaporKaydet.Right + 8, btnAiRaporKaydet.Top),
+                BackColor = Color.FromArgb(217, 119, 6),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = btnAiRaporKaydet.Font,
+                Cursor = Cursors.Hand
+            };
+            btnSktFireOnleme.FlatAppearance.BorderSize = 0;
+            btnSktFireOnleme.Click += BtnSktFireOnleme_Click;
+
+            btnAiRaporKaydet.Parent.Controls.Add(btnSktFireOnleme);
         }
 
         private void FrmRaporlar_Load(object sender, EventArgs e)
@@ -236,6 +271,233 @@ namespace MarketSatisStokSistemi.Forms
             dgvStokHareketleri.DataSource = _db.ExecuteQuery(sql);
         }
 
+        private string FiyatKolonunuBul()
+        {
+            DataTable dt = _db.ExecuteQuery("SELECT TOP 1 * FROM dbo.Urunler");
+            if (dt.Columns.Contains("SatisFiyati")) return "SatisFiyati";
+            if (dt.Columns.Contains("BirimFiyat")) return "BirimFiyat";
+            return "Fiyat";
+        }
+
+        private Dictionary<int, int> IndirimOranlariniDuzenleDialog(
+            List<Tuple<int, string, decimal, decimal, int>> oneriler)
+        {
+            using (Form dlg = new Form())
+            {
+                dlg.Text = "AI İndirim Oranını Düzenle ve Onayla";
+                dlg.Size = new Size(560, 360);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+
+                DataGridView grid = new DataGridView
+                {
+                    Dock = DockStyle.Top,
+                    Height = 250,
+                    AllowUserToAddRows = false,
+                    AllowUserToDeleteRows = false,
+                    RowHeadersVisible = false,
+                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                    BackgroundColor = Color.White
+                };
+
+                grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "UrunID", HeaderText = "ID", ReadOnly = true, Width = 50 });
+                grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "UrunAdi", HeaderText = "Ürün", ReadOnly = true, FillWeight = 180 });
+                grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EskiFiyat", HeaderText = "Mevcut", ReadOnly = true, Width = 80 });
+                grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Indirim", HeaderText = "İndirim %", ReadOnly = false, Width = 80 });
+
+                foreach (var item in oneriler)
+                {
+                    grid.Rows.Add(item.Item1, item.Item2, $"{item.Item3:N2} TL", item.Item5);
+                }
+
+                Label lblNot = new Label
+                {
+                    Text = "İndirim % sütununa çift tıklayıp 0–70 arası değer girebilirsin (0 = atla).",
+                    Location = new Point(12, 258),
+                    Size = new Size(520, 22)
+                };
+
+                Button btnUygula = new Button
+                {
+                    Text = "Uygula",
+                    DialogResult = DialogResult.OK,
+                    Location = new Point(356, 288),
+                    Size = new Size(90, 30),
+                    BackColor = Color.FromArgb(217, 119, 6),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat
+                };
+
+                Button btnIptal = new Button
+                {
+                    Text = "İptal",
+                    DialogResult = DialogResult.Cancel,
+                    Location = new Point(454, 288),
+                    Size = new Size(80, 30)
+                };
+
+                dlg.Controls.Add(grid);
+                dlg.Controls.Add(lblNot);
+                dlg.Controls.Add(btnUygula);
+                dlg.Controls.Add(btnIptal);
+                dlg.AcceptButton = btnUygula;
+                dlg.CancelButton = btnIptal;
+
+                if (dlg.ShowDialog(this) != DialogResult.OK)
+                    return null;
+
+                Dictionary<int, int> sonuc = new Dictionary<int, int>();
+                foreach (DataGridViewRow row in grid.Rows)
+                {
+                    int id = Convert.ToInt32(row.Cells["UrunID"].Value);
+                    string raw = Convert.ToString(row.Cells["Indirim"].Value).Replace("%", "").Trim();
+                    if (!int.TryParse(raw, out int oran)) oran = 0;
+                    if (oran < 0) oran = 0;
+                    if (oran > 70) oran = 70;
+                    sonuc[id] = oran;
+                }
+                return sonuc;
+            }
+        }
+
+        private async void BtnSktFireOnleme_Click(object sender, EventArgs e)
+        {
+            string apiKey = txtApiKey.Text.Trim();
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                MessageBox.Show("Lütfen üst kutuya Gemini API anahtarınızı yapıştırın.", "API Anahtarı Gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtApiKey.Focus();
+                return;
+            }
+
+            try
+            {
+                btnSktFireOnleme.Enabled = false;
+                btnAiAnalizEt.Enabled = false;
+                btnSktFireOnleme.Text = "Hesaplanıyor...";
+                txtAiSonuc.Text = "SKT'si yaklaşan/geçen ürünler taranıyor ve Gemini AI dinamik fire önleme indirimi hesaplıyor...";
+
+                _aiServis.ApiAnahtariniKaydet(apiKey);
+                string fiyatKolonu = FiyatKolonunuBul();
+
+                string sql = $@"
+                    SELECT UrunID, UrunAdi, {fiyatKolonu} AS MevcutFiyat, StokMiktari, SonKullanmaTarihi,
+                           DATEDIFF(DAY, CAST(GETDATE() AS DATE), SonKullanmaTarihi) AS KalanGun
+                    FROM dbo.Urunler
+                    WHERE SonKullanmaTarihi IS NOT NULL
+                      AND StokMiktari > 0
+                      AND SonKullanmaTarihi <= DATEADD(DAY, 30, CAST(GETDATE() AS DATE))
+                    ORDER BY SonKullanmaTarihi ASC";
+
+                DataTable dtSkt = _db.ExecuteQuery(sql);
+                if (dtSkt.Rows.Count == 0)
+                {
+                    txtAiSonuc.Text = "Önümüzdeki 30 gün içinde son kullanma tarihi dolacak stoklu ürün bulunmuyor. Fire riski yok.";
+                    return;
+                }
+
+                StringBuilder urunMetni = new StringBuilder();
+                Dictionary<int, DataRow> urunSozluk = new Dictionary<int, DataRow>();
+                foreach (DataRow row in dtSkt.Rows)
+                {
+                    int id = Convert.ToInt32(row["UrunID"]);
+                    urunSozluk[id] = row;
+                    urunMetni.AppendLine($"{id}|{row["UrunAdi"]}|{Convert.ToDecimal(row["MevcutFiyat"]):F2}|{row["StokMiktari"]}|{row["KalanGun"]}");
+                }
+
+                List<SktIndirimOnerisi> oneriler = await Task.Run(() =>
+                    _aiServis.SktIndirimOnerisiAl(apiKey, urunMetni.ToString()));
+
+                if (oneriler.Count == 0)
+                {
+                    txtAiSonuc.Text = "Yapay zeka yanıtından uygulanabilir indirim önerisi çıkarılamadı. Lütfen tekrar deneyin.";
+                    return;
+                }
+
+                StringBuilder rapor = new StringBuilder();
+                rapor.AppendLine("=== SKT FİRE ÖNLEME & DİNAMİK İNDİRİM PLANI (GEMINI AI) ===");
+                rapor.AppendLine($"Tarih: {DateTime.Now:dd.MM.yyyy HH:mm}");
+                rapor.AppendLine();
+
+                List<Tuple<int, string, decimal, decimal, int>> uygulanacaklar = new List<Tuple<int, string, decimal, decimal, int>>();
+
+                foreach (SktIndirimOnerisi oneri in oneriler)
+                {
+                    if (!urunSozluk.TryGetValue(oneri.UrunID, out DataRow row)) continue;
+
+                    string ad = row["UrunAdi"].ToString();
+                    decimal eskiFiyat = Convert.ToDecimal(row["MevcutFiyat"]);
+                    int kalanGun = Convert.ToInt32(row["KalanGun"]);
+                    int stok = Convert.ToInt32(row["StokMiktari"]);
+                    DateTime skt = Convert.ToDateTime(row["SonKullanmaTarihi"]);
+
+                    if (oneri.IndirimYuzdesi > 0 && kalanGun >= 0)
+                    {
+                        decimal yeniFiyat = Math.Round(eskiFiyat * (100 - oneri.IndirimYuzdesi) / 100m, 2);
+                        uygulanacaklar.Add(Tuple.Create(oneri.UrunID, ad, eskiFiyat, yeniFiyat, oneri.IndirimYuzdesi));
+                        rapor.AppendLine($"• {ad} (Stok: {stok} | SKT: {skt:dd.MM.yyyy}, {kalanGun} gün kaldı)");
+                        rapor.AppendLine($"  Öneri: %{oneri.IndirimYuzdesi} İndirim → {eskiFiyat:N2} TL yerine {yeniFiyat:N2} TL");
+                        rapor.AppendLine($"  Gerekçe: {oneri.Gerekce}");
+                    }
+                    else
+                    {
+                        rapor.AppendLine($"• [UYARI] {ad} (Stok: {stok} | SKT: {skt:dd.MM.yyyy})");
+                        rapor.AppendLine($"  Aksiyon: İndirim uygulanmaz — {oneri.Gerekce}");
+                    }
+                    rapor.AppendLine();
+                }
+
+                txtAiSonuc.Text = rapor.ToString();
+
+                if (uygulanacaklar.Count > 0)
+                {
+                    Dictionary<int, int> ozelOranlar = IndirimOranlariniDuzenleDialog(uygulanacaklar);
+                    if (ozelOranlar != null)
+                    {
+                        int guncellenenSayi = 0;
+                        foreach (var item in uygulanacaklar)
+                        {
+                            int oran = ozelOranlar.TryGetValue(item.Item1, out int o) ? o : item.Item5;
+                            if (oran <= 0) continue;
+
+                            decimal yeniFiyat = Math.Round(item.Item3 * (100 - oran) / 100m, 2);
+
+                            string temizAd = item.Item2;
+                            int etiketIdx = temizAd.IndexOf(" [▼", StringComparison.Ordinal);
+                            if (etiketIdx > 0)
+                                temizAd = temizAd.Substring(0, etiketIdx).Trim();
+
+                            string etiketliAd = $"{temizAd} [▼ %{oran} İNDİRİM]";
+
+                            _db.ExecuteNonQuery(
+                                $"UPDATE dbo.Urunler SET {fiyatKolonu} = @yeniFiyat, UrunAdi = @yeniAd WHERE UrunID = @id",
+                                new SqlParameter("@yeniFiyat", yeniFiyat),
+                                new SqlParameter("@yeniAd", etiketliAd),
+                                new SqlParameter("@id", item.Item1));
+                            guncellenenSayi++;
+                        }
+
+                        txtAiSonuc.AppendText($"\r\n✓ ONAYLANDI: {guncellenenSayi} ürünün fiyatı ve indirim etiketi veritabanında güncellendi.");
+                        MessageBox.Show($"{guncellenenSayi} ürünün fiyatı seçtiğiniz indirim oranlarına göre güncellendi!\n\nÜrünler ekranında görmek için 'Tümünü Göster'e basabilirsiniz.", "İndirim Uygulandı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        TumVerileriYenile();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                txtAiSonuc.Text = "SKT fire önleme analizi sırasında hata oluştu:\r\n" + ex.Message;
+                MessageBox.Show(ex.Message, "AI Fire Önleme Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnSktFireOnleme.Enabled = true;
+                btnAiAnalizEt.Enabled = true;
+                btnSktFireOnleme.Text = "SKT AI İndirim";
+            }
+        }
+
         private string MarketVeriOzetiHazirla()
         {
             StringBuilder sb = new StringBuilder();
@@ -292,6 +554,7 @@ namespace MarketSatisStokSistemi.Forms
             try
             {
                 btnAiAnalizEt.Enabled = false;
+                if (btnSktFireOnleme != null) btnSktFireOnleme.Enabled = false;
                 btnAiAnalizEt.Text = "Analiz Ediliyor...";
                 txtAiSonuc.Text = "Veritabanı kayıtları derleniyor ve Gemini 2.5 Flash modelinden stok/satış yorumu alınıyor, lütfen bekleyin...";
 
@@ -309,6 +572,7 @@ namespace MarketSatisStokSistemi.Forms
             finally
             {
                 btnAiAnalizEt.Enabled = true;
+                if (btnSktFireOnleme != null) btnSktFireOnleme.Enabled = true;
                 btnAiAnalizEt.Text = "Yapay Zeka ile Analiz Et";
             }
         }

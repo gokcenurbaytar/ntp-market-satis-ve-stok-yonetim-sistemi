@@ -7,6 +7,13 @@ using System.Threading;
 
 namespace MarketSatisStokSistemi.Services
 {
+    public class SktIndirimOnerisi
+    {
+        public int UrunID { get; set; }
+        public int IndirimYuzdesi { get; set; }
+        public string Gerekce { get; set; }
+    }
+
     public class GeminiAnalizServisi
     {
         private readonly string _anahtarDosyaYolu =
@@ -98,27 +105,13 @@ namespace MarketSatisStokSistemi.Services
             return siraliModeller;
         }
 
-        public string PazarVeStokAnaliziYap(string apiKey, string marketVeriOzeti)
+        private string GeminiyeSor(string apiKey, string prompt)
         {
             if (string.IsNullOrWhiteSpace(apiKey))
                 throw new ArgumentException("Lütfen geçerli bir Gemini API anahtarı girin.");
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-
             List<string> adayModeller = UygunModelleriBul(apiKey);
-
-            string prompt =
-                "Sen deneyimli bir perakende ve market stok yönetimi danışmanısın. " +
-                "Aşağıda C# ve SQL Server tabanlı Market Satış ve Stok Sisteminden alınan anlık veriler yer alıyor. " +
-                "Bu verilere dayanarak Türkçe, net, maddeler halinde ve doğrudan uygulanabilir bir yönetici analizi hazırla. " +
-                "Markdown yıldızları (**) kullanmadan temiz düz metin başlıklar kullan.\n\n" +
-                "Raporu şu 4 başlık altında yapılandır:\n" +
-                "1. ACİL STOK SİPARİŞ ÖNERİLERİ (Kritik seviyedeki ürünler için öncelik ve miktar tavsiyesi)\n" +
-                "2. SKT VE FİRE ÖNLEME KAMPANYALARI (Son kullanma tarihi yaklaşan/geçen gıdalar için aksiyon)\n" +
-                "3. EN ÇOK SATANLAR VE KÂRLILIK YORUMU (Satış hızı yüksek ürünlerin stok planlaması)\n" +
-                "4. GENEL YÖNETİCİ ÖZETİ\n\n" +
-                "--- MARKET ANLIK VERİLERİ ---\n" +
-                marketVeriOzeti;
 
             string jsonBody = "{\"contents\":[{\"parts\":[{\"text\":\"" + JsonMetinKacis(prompt) + "\"}]}]}";
             byte[] bodyBytes = Encoding.UTF8.GetBytes(jsonBody);
@@ -168,7 +161,6 @@ namespace MarketSatisStokSistemi.Services
 
                     sonHata = $"[{model}] {hataDetay}";
 
-                    // Zaman aşımı (0), sunucu yoğunluğu (5xx), kota (429) veya bulunamadı (404) durumunda sonraki modele geç
                     if (ex.Status == WebExceptionStatus.Timeout
                         || durumKodu == 0
                         || durumKodu == 404
@@ -184,6 +176,65 @@ namespace MarketSatisStokSistemi.Services
             }
 
             throw new Exception("Uygun Gemini modelleri şu an yanıt vermedi:\n" + sonHata);
+        }
+
+        public string PazarVeStokAnaliziYap(string apiKey, string marketVeriOzeti)
+        {
+            string prompt =
+                "Sen deneyimli bir perakende ve market stok yönetimi danışmanısın. " +
+                "Aşağıda C# ve SQL Server tabanlı Market Satış ve Stok Sisteminden alınan anlık veriler yer alıyor. " +
+                "Bu verilere dayanarak Türkçe, net, maddeler halinde ve doğrudan uygulanabilir bir yönetici analizi hazırla. " +
+                "Markdown yıldızları (**) kullanmadan temiz düz metin başlıklar kullan.\n\n" +
+                "Raporu şu 4 başlık altında yapılandır:\n" +
+                "1. ACİL STOK SİPARİŞ ÖNERİLERİ (Kritik seviyedeki ürünler için öncelik ve miktar tavsiyesi)\n" +
+                "2. SKT VE FİRE ÖNLEME KAMPANYALARI (Son kullanma tarihi yaklaşan/geçen gıdalar için aksiyon)\n" +
+                "3. EN ÇOK SATANLAR VE KÂRLILIK YORUMU (Satış hızı yüksek ürünlerin stok planlaması)\n" +
+                "4. GENEL YÖNETİCİ ÖZETİ\n\n" +
+                "--- MARKET ANLIK VERİLERİ ---\n" +
+                marketVeriOzeti;
+
+            return GeminiyeSor(apiKey, prompt);
+        }
+
+        public List<SktIndirimOnerisi> SktIndirimOnerisiAl(string apiKey, string sktUrunListesi)
+        {
+            string prompt =
+                "Sen bir market fire (zayi) önleme ve dinamik fiyatlandırma uzmanısın. " +
+                "Aşağıda son kullanma tarihi (SKT) geçmiş veya yaklaşan ürünlerin listesi var (Format: UrunID|UrunAdi|Fiyat|Stok|KalanGun).\n" +
+                "Kurallar:\n" +
+                "- Eğer KalanGun < 0 ise ürünün SKT'si geçmiştir; indirim yüzdesini kesinlikle 0 yaz ve gerekçeye 'SKT geçmiş, raftan kaldırılmalı' yaz.\n" +
+                "- Eğer KalanGun >= 0 ise kalan güne ve stok miktarına göre fireyi önleyecek 10 ile 50 arasında mantıklı bir indirim yüzdesi belirle (ör. 1-3 gün kaldıysa %35-%50, 4-10 gün kaldıysa %20-%30, 11-30 gün kaldıysa %10-%15).\n" +
+                "- Yanıtında SADECE her ürün için tek satır olacak şekilde şu formatı kullan, başka hiçbir açıklama veya başlık yazma:\n" +
+                "UrunID|IndirimYuzdesi|KisaTurkceGerekce\n\n" +
+                "--- ÜRÜNLER ---\n" +
+                sktUrunListesi;
+
+            string hamYanit = GeminiyeSor(apiKey, prompt);
+            List<SktIndirimOnerisi> liste = new List<SktIndirimOnerisi>();
+
+            string[] satirlar = hamYanit.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string satir in satirlar)
+            {
+                string temiz = satir.Trim().TrimStart('-', '*', ' ');
+                string[] parcalar = temiz.Split('|');
+                if (parcalar.Length < 3) continue;
+
+                if (int.TryParse(parcalar[0].Trim(), out int urunId) &&
+                    int.TryParse(parcalar[1].Trim().Replace("%", ""), out int yuzde))
+                {
+                    if (yuzde < 0) yuzde = 0;
+                    if (yuzde > 50) yuzde = 50;
+
+                    liste.Add(new SktIndirimOnerisi
+                    {
+                        UrunID = urunId,
+                        IndirimYuzdesi = yuzde,
+                        Gerekce = parcalar[2].Trim()
+                    });
+                }
+            }
+
+            return liste;
         }
 
         private string JsonMetinKacis(string metin)

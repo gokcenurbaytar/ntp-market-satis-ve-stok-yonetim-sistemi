@@ -9,11 +9,36 @@ namespace MarketSatisStokSistemi.Forms
     public partial class FrmUrunYonetim : Form
     {
         private readonly VeriTabani _db = new VeriTabani();
+        private readonly Timer _aramaTimer = new Timer();
         private bool _filtreYukleniyor;
 
         public FrmUrunYonetim()
         {
             InitializeComponent();
+            CanliAramaHazirla();
+        }
+
+        private void CanliAramaHazirla()
+        {
+            _aramaTimer.Interval = 150;
+            _aramaTimer.Tick += AramaTimer_Tick;
+            txtBarkodAra.TextChanged += TxtBarkodAra_TextChanged;
+        }
+
+        private void TxtBarkodAra_TextChanged(object sender, EventArgs e)
+        {
+            if (_filtreYukleniyor) return;
+
+            _aramaTimer.Stop();
+            _aramaTimer.Start();
+        }
+
+        private void AramaTimer_Tick(object sender, EventArgs e)
+        {
+            _aramaTimer.Stop();
+            if (_filtreYukleniyor || IsDisposed) return;
+
+            UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
         }
 
         private void FrmUrunYonetim_Load(object sender, EventArgs e)
@@ -88,17 +113,20 @@ namespace MarketSatisStokSistemi.Forms
 
         private void BtnAra_Click(object sender, EventArgs e)
         {
+            _aramaTimer.Stop();
             UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
         }
 
         private void CmbKategoriFiltre_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_filtreYukleniyor) return;
+            _aramaTimer.Stop();
             UrunleriListele(txtBarkodAra.Text.Trim(), SeciliKategoriIdGetir());
         }
 
         private void BtnTumu_Click(object sender, EventArgs e)
         {
+            _aramaTimer.Stop();
             _filtreYukleniyor = true;
             txtBarkodAra.Clear();
             if (cmbKategoriFiltre.Items.Count > 0)
